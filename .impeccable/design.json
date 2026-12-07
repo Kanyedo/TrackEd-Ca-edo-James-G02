@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "name": "Cebu Civic Ledger",
+  "mode": "operate",
+  "tokens": {
+    "color": {
+      "railBg": "#10233d",
+      "railSurface": "#173052",
+      "railActive": "#244a7a",
+      "railBorder": "#233f63",
+      "ground": "#f5f6f8",
+      "surface": "#ffffff",
+      "surfaceSubtle": "#edf1f5",
+      "border": "#d5dce4",
+      "borderStrong": "#b6c2d0",
+      "ink": "#0f1c2e",
+      "inkSecondary": "#3c4d63",
+      "inkMuted": "#52647a",
+      "accent": "#174ea6",
+      "accentHover": "#0f3b82",
+      "okBg": "#e6f4ea",
+      "okInk": "#12522b",
+      "infoBg": "#e8f0fe",
+      "infoInk": "#174ea6",
+      "warnBg": "#fef3c7",
+      "warnInk": "#7a3e00",
+      "errBg": "#fde8e8",
+      "errInk": "#991b1b"
+    },
+    "typography": {
+      "sans": "Public Sans, Segoe UI, system-ui, sans-serif",
+      "mono": "JetBrains Mono, ui-monospace, Consolas, monospace",
+      "baseSize": "15px",
+      "h1Size": "1.625rem"
+    },
+    "layout": {
+      "railWidth": "248px",
+      "workspaceMaxWidth": "1180px",
+      "radiusSm": "4px",
+      "radiusMd": "6px"
+    }
+  },
+  "signatureComponent": "allowances/templates/allowances/_clearance_track.html"
+}

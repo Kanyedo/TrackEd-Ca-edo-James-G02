@@ -1,0 +1,46 @@
+{% extends "accounts/base.html" %}
+{% block title %}User roles · System setup · TrackEd Cebu{% endblock %}
+{% block content %}
+<header class="page-header">
+    <div>
+        <h1>User accounts &amp; roles</h1>
+        <p class="subtitle">Provision CCCSP Staff and System Administrator roles or deactivate accounts.</p>
+    </div>
+</header>
+{% include "portal/_manage_nav.html" with active="users" %}
+
+<div class="table-wrap">
+    <table class="ledger-table">
+        <thead>
+            <tr><th>Account</th><th>Email</th><th>Status</th><th>Role &amp; access</th></tr>
+        </thead>
+        <tbody>
+            {% for account in users %}
+            <tr>
+                <td><strong>{{ account.get_full_name|default:account.username }}</strong><br><span class="muted mono">{{ account.username }}</span></td>
+                <td>{{ account.email|default:"—" }}</td>
+                <td><span class="badge {% if account.is_active %}badge-submitted{% else %}badge-overdue{% endif %}">{% if account.is_active %}Active{% else %}Deactivated{% endif %}</span></td>
+                <td>
+                    {% if account.pk == user.pk %}
+                        <span class="muted">Current session ({{ account.account_profile.get_role_display|default:"Admin" }})</span>
+                    {% else %}
+                        <form class="inline-form" method="post" action="{% url 'portal:manage_user_update' account.pk %}">
+                            {% csrf_token %}
+                            <select name="role" aria-label="Role for {{ account.username }}">
+                                {% for val, label in roles %}
+                                    <option value="{{ val }}" {% if account.account_profile.role == val %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                            <label class="checkbox-row" style="font-size:0.8rem;">
+                                <input type="checkbox" name="is_active" {% if account.is_active %}checked{% endif %}> Active
+                            </label>
+                            <button class="btn btn-secondary btn-sm" type="submit">Save</button>
+                        </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

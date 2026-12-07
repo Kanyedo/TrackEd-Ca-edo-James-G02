@@ -1,15 +1,19 @@
 {% extends "accounts/base.html" %}
-{% block title %}Delete allowance record · TrackEd Cebu{% endblock %}
+{% block title %}Delete {{ record.reference_number }} · TrackEd Cebu{% endblock %}
 {% block content %}
-<section class="form-panel form-panel-narrow">
-    <p class="eyebrow">CONFIRM DELETE</p>
-    <h1>Delete {{ record.reference_number }}?</h1>
-    <p class="muted">This removes the Pending allowance for {{ record.scholar.get_full_name|default:record.scholar.username }} ({{ record.academic_year }} · {{ record.get_semester_display }}). This cannot be undone.</p>
+<header class="page-header">
+    <div>
+        <h1>Delete allowance claim</h1>
+        <p class="subtitle">Confirm permanent removal of <span class="mono">{{ record.reference_number }}</span>.</p>
+    </div>
+</header>
+<section class="form-sheet form-sheet-narrow">
+    <p style="margin-top:0;">Delete claim <strong class="mono">{{ record.reference_number }}</strong> for <strong>{{ record.scholar.get_full_name|default:record.scholar.username }}</strong> ({{ record.term }})? This cannot be undone.</p>
     <form method="post">
         {% csrf_token %}
         <div class="form-actions">
-            <button class="button button-danger" type="submit">Yes, delete</button>
-            <a class="button button-secondary" href="{% url 'allowances:detail' record.pk %}">Cancel</a>
+            <button class="btn btn-danger" type="submit">Delete claim</button>
+            <a class="btn btn-secondary" href="{% url 'allowances:detail' record.pk %}">Cancel</a>
         </div>
     </form>
 </section>

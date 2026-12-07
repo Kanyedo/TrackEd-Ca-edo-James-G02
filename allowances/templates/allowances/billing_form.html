@@ -1,0 +1,30 @@
+{% extends "accounts/base.html" %}
+{% block title %}{% if mode == "create" %}Record billing submission{% else %}Update billing · {{ submission.school.school_name }}{% endif %} · TrackEd Cebu{% endblock %}
+{% block content %}
+<header class="page-header">
+    <div>
+        <h1>{% if mode == "create" %}Record billing submission{% else %}Update billing · {{ submission.school.school_name }}{% endif %}</h1>
+        <p class="subtitle">Each partner school may have one billing submission per academic term. Marking Submitted requires a submission date.</p>
+    </div>
+</header>
+<section class="form-sheet form-sheet-wide">
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="message message-error" style="margin-bottom:16px;">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="form-grid">
+            {% for field in form %}
+                <div class="form-field{% if field.name == 'school' %} field-span{% endif %}">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}<div class="help-text">{{ field.help_text }}</div>{% endif %}
+                    {% if field.errors %}<div class="field-errors">{{ field.errors }}</div>{% endif %}
+                </div>
+            {% endfor %}
+        </div>
+        <div class="form-actions">
+            <button class="btn btn-primary" type="submit">Save billing record</button>
+            <a class="btn btn-secondary" href="{% url 'allowances:billing_dashboard' %}">Cancel</a>
+        </div>
+    </form>
+</section>
+{% endblock %}
