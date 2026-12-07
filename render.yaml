@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: tracked-cebu
+    runtime: python
+    branch: main
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn config.wsgi:application"
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.10"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: DJANGO_SECURE_COOKIES
+        value: "True"
+      - key: DJANGO_SECURE_SSL_REDIRECT
+        value: "True"
+      - key: POSTGRES_SSLMODE
+        value: "require"
+      - key: DATABASE_URL
+        sync: false
