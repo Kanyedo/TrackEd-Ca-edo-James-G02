@@ -1,21 +1,39 @@
 {% extends "accounts/base.html" %}
 {% block title %}Log in · TrackEd Cebu{% endblock %}
 {% block content %}
-<section class="auth-layout">
-    <div class="intro-panel">
-        <p class="eyebrow">CCCSP SCHOLARSHIP PORTAL</p>
-        <h1>Your scholarship journey, made clearer.</h1>
-        <p>Sign in to your TrackEd Cebu account to access your student or staff dashboard.</p>
-        <div class="intro-note"><span class="note-icon">✓</span> A clearer view of scholarship updates starts here.</div>
+<section class="auth-split">
+    <div class="auth-civic-panel">
+        <div>
+            <h1>CCCSP Scholarship Tracking &amp; Eligibility Portal</h1>
+            <p>Track allowance release status, partner-school billing clearance, and queue positions online without visiting the CCCSP office in person.</p>
+            <ul class="auth-checklist">
+                <li>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6L9 17l-5-5"/></svg>
+                    <span>Live 4-stage allowance tracking with school billing gate visibility</span>
+                </li>
+                <li>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6L9 17l-5-5"/></svg>
+                    <span>Automatic in-app notifications whenever your claim moves forward</span>
+                </li>
+                <li>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6L9 17l-5-5"/></svg>
+                    <span>Rule-based advisory eligibility pre-checker for prospective applicants</span>
+                </li>
+            </ul>
+        </div>
+        <div class="auth-public-links">
+            <a href="{% url 'portal:eligibility' %}">Run eligibility check →</a>
+            <a href="{% url 'portal:faq' %}">FAQ &amp; requirements →</a>
+        </div>
     </div>
-    <div class="form-panel">
-        <p class="eyebrow">WELCOME BACK</p>
-        <h2>Log in to your account</h2>
-        <p class="muted">Enter the username and password associated with your account.</p>
+
+    <div class="auth-form-pane">
+        <h2>Sign in</h2>
+        <p class="subtitle">Use your registered email address or username.</p>
         <form method="post" novalidate>
             {% csrf_token %}
             {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
-            {% if form.non_field_errors %}<div class="field-errors">{{ form.non_field_errors }}</div>{% endif %}
+            {% if form.non_field_errors %}<div class="message message-error" style="margin-bottom:14px;">{{ form.non_field_errors }}</div>{% endif %}
             {% for field in form %}
                 <div class="form-field">
                     <label for="{{ field.id_for_label }}">{{ field.label }}</label>
@@ -23,9 +41,9 @@
                     {% if field.errors %}<div class="field-errors">{{ field.errors }}</div>{% endif %}
                 </div>
             {% endfor %}
-            <button class="button button-primary button-full" type="submit">Log in</button>
+            <button class="btn btn-primary btn-full" type="submit">Log in</button>
         </form>
-        <p class="form-foot">New to TrackEd Cebu? <a href="{% url 'accounts:register' %}">Create a student account</a></p>
+        <p class="auth-foot">New scholar or applicant? <a href="{% url 'accounts:register' %}">Create a student account</a></p>
     </div>
 </section>
 {% endblock %}

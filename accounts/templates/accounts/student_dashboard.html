@@ -1,30 +1,77 @@
 {% extends "accounts/base.html" %}
 {% block title %}Student dashboard · TrackEd Cebu{% endblock %}
 {% block content %}
-<section class="page-heading dashboard-heading">
-    <div><p class="eyebrow">STUDENT DASHBOARD</p><h1>Welcome, {{ user.first_name|default:user.username }}</h1><p class="muted">Track your CCCSP allowance and manage your account.</p></div>
-    <a class="button button-secondary" href="{% url 'accounts:profile' %}">View my profile</a>
-</section>
-<section class="card-grid">
-    <article class="feature-card">
-        <div class="card-icon">01</div>
-        <p class="eyebrow">ALLOWANCE STATUS TRACKER</p>
-        <h2>My allowance</h2>
-        {% if allowance_summary.latest %}
-            <p class="muted">Latest record: <strong>{{ allowance_summary.latest.reference_number }}</strong> · {{ allowance_summary.latest.academic_year }} {{ allowance_summary.latest.get_semester_display }}</p>
-            <p><span class="badge badge-{{ allowance_summary.latest.status }}">{{ allowance_summary.latest.get_status_display }}</span></p>
-        {% else %}
-            <p class="muted">You have no allowance records yet. They will appear here once CCCSP staff add them.</p>
-        {% endif %}
-        <a class="text-link" href="{% url 'allowances:list' %}">View my allowances <span aria-hidden="true">→</span></a>
-        <a class="text-link text-link-second" href="{% url 'allowances:lookup' %}">Look up a reference number <span aria-hidden="true">→</span></a>
-    </article>
-    <article class="feature-card">
-        <div class="card-icon">02</div>
-        <p class="eyebrow">YOUR ACCOUNT</p>
-        <h2>Keep your details up to date</h2>
-        <p class="muted">Review your name, contact number, and school information in your profile.</p>
-        <a class="text-link" href="{% url 'accounts:profile' %}">Edit profile <span aria-hidden="true">→</span></a>
-    </article>
+<header class="page-header">
+    <div>
+        <h1>Welcome, {{ user.first_name|default:user.username }}</h1>
+        <p class="subtitle">
+            {% if profile.school %}{{ profile.school.school_name }}{% else %}No partner school assigned yet{% endif %}
+            {% if profile.course %} · {{ profile.course }}{% endif %}
+            {% if profile.reference_number %} · <span class="mono">{{ profile.reference_number }}</span>{% endif %}
+        </p>
+    </div>
+    <div class="header-actions">
+        <a class="btn btn-primary" href="{% url 'allowances:lookup' %}">Look up reference</a>
+        <a class="btn btn-secondary" href="{% url 'accounts:profile' %}">Edit profile</a>
+    </div>
+</header>
+
+{% if allowance_summary.latest %}
+    {% include "allowances/_clearance_track.html" with record=allowance_summary.latest billing=allowance_summary.billing steps=allowance_summary.latest.progress_steps show_detail_link=True %}
+{% else %}
+    <section class="empty-box section-gap" style="margin-bottom:22px;">
+        <h2>No active allowance claim yet</h2>
+        <p>Once CCCSP staff log your term claim, your 4-stage release pipeline, school billing clearance, and queue number will appear here.</p>
+        <a class="btn btn-secondary" href="{% url 'allowances:lookup' %}">Check a reference number</a>
+    </section>
+{% endif %}
+
+<section class="split-grid">
+    <div class="panel">
+        <div class="panel-head">
+            <h2>Scholar summary</h2>
+            <a href="{% url 'allowances:list' %}" style="font-size:0.82rem;font-weight:600;">All claims ({{ allowance_summary.total }}) →</a>
+        </div>
+        <div class="panel-body">
+            <dl class="kv-list">
+                <dt>Student reference</dt>
+                <dd class="mono">{{ profile.reference_number|default:"Not set" }}</dd>
+                <dt>Partner school</dt>
+                <dd>{{ profile.school.school_name|default:"Select in Profile" }}</dd>
+                <dt>Unread alerts</dt>
+                <dd><a href="{% url 'allowances:notifications' %}" class="num">{{ allowance_summary.unread_notifications }} unread notification{{ allowance_summary.unread_notifications|pluralize }}</a></dd>
+                <dt>Active claims</dt>
+                <dd class="num">{{ allowance_summary.total }} term record{{ allowance_summary.total|pluralize }}</dd>
+            </dl>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-head">
+            <h2>Self-service tools</h2>
+        </div>
+        <div class="table-wrap">
+            <table class="ledger-table">
+                <tbody>
+                    <tr>
+                        <td><strong>Reference lookup</strong><br><span class="muted">Verify your active term claim by ID</span></td>
+                        <td class="col-actions"><a href="{% url 'allowances:lookup' %}">Open →</a></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Notifications</strong><br><span class="muted">Automatic updates on status changes</span></td>
+                        <td class="col-actions"><a href="{% url 'allowances:notifications' %}">View →</a></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Eligibility Pre-Checker</strong><br><span class="muted">Non-binding 4-question check</span></td>
+                        <td class="col-actions"><a href="{% url 'portal:eligibility' %}">Start →</a></td>
+                    </tr>
+                    <tr>
+                        <td><strong>FAQ &amp; requirements</strong><br><span class="muted">Billing delays, queue rules, documents</span></td>
+                        <td class="col-actions"><a href="{% url 'portal:faq' %}">Read →</a></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
 </section>
 {% endblock %}
