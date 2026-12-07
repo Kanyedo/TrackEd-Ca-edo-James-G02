@@ -5,40 +5,175 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}TrackEd Cebu{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=JetBrains+Mono:wght@500;600&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'accounts/style.css' %}">
     <script src="{% static 'accounts/forms.js' %}" defer></script>
 </head>
 <body>
-    <header class="topbar">
-        <a class="brand" href="{% if user.is_authenticated %}{% url 'accounts:dashboard' %}{% else %}{% url 'accounts:login' %}{% endif %}">
-            <span class="brand-mark">T</span>
-            <span>TrackEd <span class="brand-light">Cebu</span></span>
+{% with vname=request.resolver_match.view_name %}
+{% if user.is_authenticated %}
+<div class="app-shell">
+    <aside class="sidebar" aria-label="Primary navigation">
+        <a class="sidebar-brand" href="{% url 'accounts:dashboard' %}">
+            {% include "accounts/_brand_lockup.html" %}
         </a>
-        <nav aria-label="Main navigation">
-            {% if user.is_authenticated %}
-                <a href="{% url 'accounts:dashboard' %}">Dashboard</a>
-                <a href="{% url 'allowances:list' %}">Allowances</a>
-                <a href="{% url 'accounts:profile' %}">My profile</a>
-                <form class="nav-form" method="post" action="{% url 'accounts:logout' %}">
-                    {% csrf_token %}
-                    <button class="nav-logout" type="submit">Log out</button>
-                </form>
-            {% else %}
-                <a href="{% url 'accounts:login' %}">Log in</a>
-                <a class="nav-cta" href="{% url 'accounts:register' %}">Create account</a>
+
+        <nav class="sidebar-nav">
+            <div>
+                <p class="nav-group-label">Workspace</p>
+                <ul class="nav-list">
+                    <li>
+                        <a class="nav-link{% if vname == 'accounts:student_dashboard' or vname == 'accounts:staff_dashboard' %} is-active{% endif %}" href="{% url 'accounts:dashboard' %}">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+                            Dashboard
+                        </a>
+                    </li>
+                    <li>
+                        <a class="nav-link{% if vname == 'allowances:list' or vname == 'allowances:detail' or vname == 'allowances:create' or vname == 'allowances:update' or vname == 'allowances:lookup' %} is-active{% endif %}" href="{% url 'allowances:list' %}">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                            Allowance claims
+                        </a>
+                    </li>
+                    {% if nav_is_staff %}
+                    <li>
+                        <a class="nav-link{% if vname == 'allowances:billing_dashboard' or vname == 'allowances:billing_create' or vname == 'allowances:billing_update' %} is-active{% endif %}" href="{% url 'allowances:billing_dashboard' %}">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>
+                            School billing
+                        </a>
+                    </li>
+                    {% else %}
+                    <li>
+                        <a class="nav-link{% if vname == 'allowances:notifications' %} is-active{% endif %}" href="{% url 'allowances:notifications' %}">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                            Notifications
+                            {% if unread_notifications_count %}<span class="nav-count" aria-label="{{ unread_notifications_count }} unread">{{ unread_notifications_count }}</span>{% endif %}
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+
+            <div>
+                <p class="nav-group-label">Program &amp; Guides</p>
+                <ul class="nav-list">
+                    <li>
+                        <a class="nav-link{% if vname == 'portal:eligibility' %} is-active{% endif %}" href="{% url 'portal:eligibility' %}">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
+                            Eligibility check
+                        </a>
+                    </li>
+                    <li>
+                        <a class="nav-link{% if vname == 'portal:faq' %} is-active{% endif %}" href="{% url 'portal:faq' %}">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="9"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                            FAQ &amp; guide
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            {% if nav_is_admin %}
+            <div>
+                <p class="nav-group-label">Administration</p>
+                <ul class="nav-list">
+                    <li>
+                        <a class="nav-link{% if 'portal:manage' in vname %} is-active{% endif %}" href="{% url 'portal:manage_home' %}">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                            System setup
+                        </a>
+                    </li>
+                </ul>
+            </div>
             {% endif %}
         </nav>
-    </header>
-    <main class="page">
-        {% if messages %}
-            <div class="messages" aria-live="polite">
-                {% for message in messages %}
-                    <div class="message message-{{ message.tags }}">{{ message }}</div>
-                {% endfor %}
+
+        <div class="sidebar-foot">
+            <div class="sidebar-user">
+                <span class="sidebar-avatar" aria-hidden="true">{{ user.first_name|default:user.username|slice:":1"|upper }}</span>
+                <div class="sidebar-user-meta">
+                    <span class="sidebar-user-name">{{ user.get_full_name|default:user.username }}</span>
+                    <span class="sidebar-user-role">{{ user.account_profile.get_role_display|default:"Account" }}</span>
+                </div>
             </div>
+            <div class="sidebar-foot-actions">
+                <a href="{% url 'accounts:profile' %}">Profile</a>
+                <form method="post" action="{% url 'accounts:logout' %}">
+                    {% csrf_token %}
+                    <button type="submit">Log out</button>
+                </form>
+            </div>
+        </div>
+    </aside>
+{% endif %}
+
+    <div class="workspace">
+        {% if user.is_authenticated %}
+        <header class="mobile-bar">
+            <div class="mobile-bar-inner">
+                <a class="public-brand" href="{% url 'accounts:dashboard' %}">
+                    {% include "accounts/_brand_lockup.html" with compact=True %}
+                </a>
+                <details class="mobile-drawer">
+                    <summary>Menu{% if unread_notifications_count %} ({{ unread_notifications_count }}){% endif %}</summary>
+                    <div class="mobile-drawer-panel">
+                        <ul class="nav-list">
+                            <li><a class="nav-link" href="{% url 'accounts:dashboard' %}">Dashboard</a></li>
+                            <li><a class="nav-link" href="{% url 'allowances:list' %}">Allowance claims</a></li>
+                            {% if nav_is_staff %}
+                                <li><a class="nav-link" href="{% url 'allowances:billing_dashboard' %}">School billing</a></li>
+                            {% else %}
+                                <li><a class="nav-link" href="{% url 'allowances:notifications' %}">Notifications{% if unread_notifications_count %}<span class="nav-count">{{ unread_notifications_count }}</span>{% endif %}</a></li>
+                            {% endif %}
+                            <li><a class="nav-link" href="{% url 'portal:eligibility' %}">Eligibility check</a></li>
+                            <li><a class="nav-link" href="{% url 'portal:faq' %}">FAQ &amp; guide</a></li>
+                            {% if nav_is_admin %}<li><a class="nav-link" href="{% url 'portal:manage_home' %}">System setup</a></li>{% endif %}
+                            <li><a class="nav-link" href="{% url 'accounts:profile' %}">Profile</a></li>
+                        </ul>
+                        <form method="post" action="{% url 'accounts:logout' %}" style="margin-top:10px;">
+                            {% csrf_token %}
+                            <button class="btn btn-secondary btn-full" type="submit">Log out</button>
+                        </form>
+                    </div>
+                </details>
+            </div>
+        </header>
+        {% else %}
+        <header class="public-header">
+            <div class="public-header-inner">
+                <a class="public-brand" href="{% url 'accounts:login' %}">
+                    {% include "accounts/_brand_lockup.html" %}
+                </a>
+                <nav class="public-nav" aria-label="Main navigation">
+                    <a href="{% url 'portal:eligibility' %}"{% if vname == 'portal:eligibility' %} class="is-active"{% endif %}>Eligibility check</a>
+                    <a href="{% url 'portal:faq' %}"{% if vname == 'portal:faq' %} class="is-active"{% endif %}>FAQ &amp; guide</a>
+                    <a href="{% url 'accounts:login' %}"{% if vname == 'accounts:login' %} class="is-active"{% endif %}>Log in</a>
+                    <a class="nav-primary" href="{% url 'accounts:register' %}">Create account</a>
+                </nav>
+            </div>
+        </header>
         {% endif %}
-        {% block content %}{% endblock %}
-    </main>
-    <footer class="footer">TrackEd Cebu · CCCSP Scholarship Tracking and Eligibility System</footer>
+
+        <main class="workspace-main">
+            {% if messages %}
+                <div class="messages" aria-live="polite">
+                    {% for message in messages %}
+                        <div class="message message-{{ message.tags }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+            {% block content %}{% endblock %}
+        </main>
+
+        <footer class="workspace-footer">
+            <span>TrackEd Cebu · CCCSP Scholarship Tracking &amp; Eligibility System</span>
+            <span>Pilot portal — does not disburse scholarship funds</span>
+        </footer>
+    </div>
+
+{% if user.is_authenticated %}
+</div>
+{% endif %}
+{% endwith %}
 </body>
 </html>
