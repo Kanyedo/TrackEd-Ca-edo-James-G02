@@ -1,0 +1,36 @@
+{% extends "accounts/base.html" %}
+{% block title %}Partner schools · System setup · TrackEd Cebu{% endblock %}
+{% block content %}
+<header class="page-header">
+    <div>
+        <h1>Partner schools</h1>
+        <p class="subtitle">Master list of tertiary educational institutions participating in the CCCSP.</p>
+    </div>
+    <div class="header-actions">
+        <a class="btn btn-primary" href="{% url 'portal:manage_school_create' %}">Add partner school</a>
+    </div>
+</header>
+{% include "portal/_manage_nav.html" with active="schools" %}
+
+{% if schools %}
+<div class="table-wrap">
+    <table class="ledger-table">
+        <thead>
+            <tr><th>School name</th><th>Contact person</th><th>Status</th><th><span class="visually-hidden">Actions</span></th></tr>
+        </thead>
+        <tbody>
+            {% for school in schools %}
+            <tr>
+                <td><strong>{{ school.school_name }}</strong></td>
+                <td>{{ school.contact_person|default:"—" }}</td>
+                <td><span class="badge {% if school.is_active %}badge-submitted{% else %}badge-inactive{% endif %}">{% if school.is_active %}Active{% else %}Inactive{% endif %}</span></td>
+                <td class="col-actions"><a href="{% url 'portal:manage_school_edit' school.pk %}">Edit</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<section class="empty-box"><h2>No partner schools yet</h2><p>Add your first partner school to link student profiles and billing records.</p></section>
+{% endif %}
+{% endblock %}
