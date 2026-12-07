@@ -1,0 +1,8 @@
+<nav class="tab-bar" aria-label="System administration sections">
+    <a href="{% url 'portal:manage_home' %}"{% if active == 'home' %} class="is-active"{% endif %}>Overview</a>
+    <a href="{% url 'portal:manage_schools' %}"{% if active == 'schools' %} class="is-active"{% endif %}>Partner schools</a>
+    <a href="{% url 'portal:manage_terms' %}"{% if active == 'terms' %} class="is-active"{% endif %}>Academic terms</a>
+    <a href="{% url 'portal:manage_rules' %}"{% if active == 'rules' %} class="is-active"{% endif %}>Eligibility rules</a>
+    <a href="{% url 'portal:manage_faqs' %}"{% if active == 'faqs' %} class="is-active"{% endif %}>FAQs</a>
+    <a href="{% url 'portal:manage_users' %}"{% if active == 'users' %} class="is-active"{% endif %}>User roles</a>
+</nav>

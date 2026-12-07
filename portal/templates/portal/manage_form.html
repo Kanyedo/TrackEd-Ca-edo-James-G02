@@ -1,0 +1,30 @@
+{% extends "accounts/base.html" %}
+{% block title %}{{ title }} · System setup · TrackEd Cebu{% endblock %}
+{% block content %}
+<header class="page-header">
+    <div><h1>{{ title }}</h1></div>
+</header>
+<section class="form-sheet form-sheet-wide">
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="message message-error" style="margin-bottom:16px;">{{ form.non_field_errors }}</div>{% endif %}
+        {% for field in form %}
+            <div class="form-field{% if field.field.widget.input_type == 'checkbox' %} checkbox-row{% endif %}">
+                {% if field.field.widget.input_type == 'checkbox' %}
+                    {{ field }}
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {% else %}
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                {% endif %}
+                {% if field.help_text %}<div class="help-text">{{ field.help_text }}</div>{% endif %}
+                {% if field.errors %}<div class="field-errors">{{ field.errors }}</div>{% endif %}
+            </div>
+        {% endfor %}
+        <div class="form-actions">
+            <button class="btn btn-primary" type="submit">Save</button>
+            <a class="btn btn-secondary" href="{% url back_url %}">Cancel</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

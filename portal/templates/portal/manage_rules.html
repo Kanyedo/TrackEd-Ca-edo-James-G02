@@ -1,0 +1,43 @@
+{% extends "accounts/base.html" %}
+{% block title %}Eligibility rules · System setup · TrackEd Cebu{% endblock %}
+{% block content %}
+<header class="page-header">
+    <div>
+        <h1>Eligibility rules</h1>
+        <p class="subtitle">Configurable rules evaluated by the pre-checker. Used rules are deactivated rather than deleted to preserve check history.</p>
+    </div>
+    <div class="header-actions">
+        <a class="btn btn-primary" href="{% url 'portal:manage_rule_create' %}">Add rule</a>
+    </div>
+</header>
+{% include "portal/_manage_nav.html" with active="rules" %}
+
+{% if rules %}
+<div class="table-wrap">
+    <table class="ledger-table">
+        <thead>
+            <tr><th>Rule code</th><th>Criterion</th><th>Condition</th><th>Status</th><th><span class="visually-hidden">Actions</span></th></tr>
+        </thead>
+        <tbody>
+            {% for rule in rules %}
+            <tr>
+                <td class="mono"><strong>{{ rule.rule_code }}</strong></td>
+                <td>{{ rule.get_criterion_display }}</td>
+                <td>{{ rule.get_operator_display }} <code class="mono">{{ rule.threshold_value }}</code></td>
+                <td><span class="badge {% if rule.is_active %}badge-submitted{% else %}badge-inactive{% endif %}">{% if rule.is_active %}Active{% else %}Inactive{% endif %}</span></td>
+                <td class="col-actions">
+                    <a href="{% url 'portal:manage_rule_edit' rule.pk %}">Edit</a>
+                    <form class="inline-form" method="post" action="{% url 'portal:manage_rule_toggle' rule.pk %}" style="margin-left:10px;">
+                        {% csrf_token %}
+                        <button class="btn btn-secondary btn-sm" type="submit">{% if rule.is_active %}Deactivate{% else %}Activate{% endif %}</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<section class="empty-box"><h2>No eligibility rules yet</h2><p>Add active rules or run <code>python manage.py seed_sdd</code> to load defaults.</p></section>
+{% endif %}
+{% endblock %}

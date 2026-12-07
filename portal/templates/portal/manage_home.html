@@ -1,0 +1,50 @@
+{% extends "accounts/base.html" %}
+{% block title %}System setup · TrackEd Cebu{% endblock %}
+{% block content %}
+<header class="page-header">
+    <div>
+        <h1>System administration</h1>
+        <p class="subtitle">Maintain partner schools, academic terms, configurable eligibility rules, published FAQs, and user roles.</p>
+    </div>
+</header>
+{% include "portal/_manage_nav.html" with active="home" %}
+
+<div class="table-wrap">
+    <table class="ledger-table">
+        <thead>
+            <tr>
+                <th>Master data table</th>
+                <th>Records</th>
+                <th><span class="visually-hidden">Action</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Partner schools</strong></td>
+                <td class="mono">{{ active_school_count }} active / {{ school_count }} total</td>
+                <td class="col-actions"><a href="{% url 'portal:manage_schools' %}">Manage →</a></td>
+            </tr>
+            <tr>
+                <td><strong>Academic terms</strong></td>
+                <td class="mono">{{ term_count }} terms</td>
+                <td class="col-actions"><a href="{% url 'portal:manage_terms' %}">Manage →</a></td>
+            </tr>
+            <tr>
+                <td><strong>Eligibility rules</strong></td>
+                <td class="mono">{{ rule_count }} active rules</td>
+                <td class="col-actions"><a href="{% url 'portal:manage_rules' %}">Manage →</a></td>
+            </tr>
+            <tr>
+                <td><strong>Published FAQs</strong></td>
+                <td class="mono">{{ faq_count }} published</td>
+                <td class="col-actions"><a href="{% url 'portal:manage_faqs' %}">Manage →</a></td>
+            </tr>
+            <tr>
+                <td><strong>User accounts &amp; roles</strong></td>
+                <td class="mono">{{ user_count }} accounts</td>
+                <td class="col-actions"><a href="{% url 'portal:manage_users' %}">Manage →</a></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+{% endblock %}

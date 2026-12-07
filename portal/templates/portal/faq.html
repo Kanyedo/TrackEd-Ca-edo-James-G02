@@ -1,0 +1,32 @@
+{% extends "accounts/base.html" %}
+{% block title %}FAQ &amp; Requirements Guide · TrackEd Cebu{% endblock %}
+{% block content %}
+<header class="page-header">
+    <div>
+        <h1>CCCSP FAQ &amp; requirements guide</h1>
+        <p class="subtitle">Published scholarship guidelines, billing clearance procedures, and document checklists.</p>
+    </div>
+</header>
+
+<form class="toolbar" method="get" style="max-width:72ch;">
+    <input type="search" name="q" value="{{ q }}" placeholder="Search questions or keywords (e.g. billing, queue, documents)" aria-label="Search FAQs">
+    <button class="btn btn-secondary" type="submit">Search</button>
+    {% if q %}<a class="btn btn-secondary" href="{% url 'portal:faq' %}">Clear</a>{% endif %}
+</form>
+
+{% if faqs %}
+<div class="faq-wrap">
+    {% for faq in faqs %}
+    <details class="faq-entry"{% if forloop.first and not q %} open{% endif %}>
+        <summary>{{ faq.question }}</summary>
+        <div class="faq-body">{{ faq.answer|linebreaks }}</div>
+    </details>
+    {% endfor %}
+</div>
+{% else %}
+<section class="empty-box" style="max-width:72ch;">
+    <h2>{% if q %}No FAQs match "{{ q }}"{% else %}No published FAQs yet{% endif %}</h2>
+    <p>{% if q %}Try another keyword or clear your search.{% else %}Published CCCSP guidelines will appear here once added by an administrator.{% endif %}</p>
+</section>
+{% endif %}
+{% endblock %}
