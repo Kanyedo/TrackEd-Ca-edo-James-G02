@@ -1,15 +1,17 @@
 {% extends "accounts/base.html" %}
-{% block title %}{% if mode == "create" %}New allowance record{% else %}Edit allowance record{% endif %} · TrackEd Cebu{% endblock %}
+{% block title %}{% if mode == "create" %}New allowance claim{% else %}Update {{ record.reference_number }}{% endif %} · TrackEd Cebu{% endblock %}
 {% block content %}
-<section class="page-heading">
-    <p class="eyebrow">CCCSP STAFF</p>
-    <h1>{% if mode == "create" %}New allowance record{% else %}Edit {{ record.reference_number }}{% endif %}</h1>
-    <p class="muted">{% if mode == "create" %}New records start as Pending. A reference number is generated automatically.{% else %}Move the record forward as it is processed. Released records are locked.{% endif %}</p>
-</section>
-<section class="form-panel form-panel-wide">
+<header class="page-header">
+    <div>
+        <h1>{% if mode == "create" %}New allowance claim{% else %}Update <span class="mono">{{ record.reference_number }}</span>{% endif %}</h1>
+        <p class="subtitle">{% if mode == "create" %}New claims start in Awaiting billing with an auto-generated reference number.{% else %}Claims move strictly forward. For release and Released require submitted partner-school billing.{% endif %}</p>
+    </div>
+</header>
+
+<section class="form-sheet form-sheet-wide">
     <form method="post" novalidate>
         {% csrf_token %}
-        {% if form.non_field_errors %}<div class="message message-error form-error">{{ form.non_field_errors }}</div>{% endif %}
+        {% if form.non_field_errors %}<div class="message message-error" style="margin-bottom:16px;">{{ form.non_field_errors }}</div>{% endif %}
         <div class="form-grid">
             {% for field in form %}
                 <div class="form-field{% if field.name == 'remarks' or field.name == 'scholar' %} field-span{% endif %}">
@@ -21,8 +23,8 @@
             {% endfor %}
         </div>
         <div class="form-actions">
-            <button class="button button-primary" type="submit">{% if mode == "create" %}Create record{% else %}Save changes{% endif %}</button>
-            <a class="button button-secondary" href="{% if mode == 'update' %}{% url 'allowances:detail' record.pk %}{% else %}{% url 'allowances:list' %}{% endif %}">Cancel</a>
+            <button class="btn btn-primary" type="submit">{% if mode == "create" %}Create claim{% else %}Save changes{% endif %}</button>
+            <a class="btn btn-secondary" href="{% if mode == 'update' %}{% url 'allowances:detail' record.pk %}{% else %}{% url 'allowances:list' %}{% endif %}">Cancel</a>
         </div>
     </form>
 </section>
