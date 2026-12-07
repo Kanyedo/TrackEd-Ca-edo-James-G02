@@ -1,10 +1,13 @@
 {% extends "accounts/base.html" %}
-{% block title %}Look up a reference · TrackEd Cebu{% endblock %}
+{% block title %}Look up reference · TrackEd Cebu{% endblock %}
 {% block content %}
-<section class="form-panel form-panel-narrow">
-    <p class="eyebrow">ALLOWANCE STATUS TRACKER</p>
-    <h1>Look up a reference number</h1>
-    <p class="muted">Enter the reference number to see the current status of an allowance.</p>
+<header class="page-header">
+    <div>
+        <h1>Reference number lookup</h1>
+        <p class="subtitle">Enter your student or claim reference number to open your active allowance ledger.</p>
+    </div>
+</header>
+<section class="form-sheet form-sheet-narrow">
     <form method="post" novalidate>
         {% csrf_token %}
         {% for field in form %}
@@ -14,8 +17,10 @@
                 {% if field.errors %}<div class="field-errors">{{ field.errors }}</div>{% endif %}
             </div>
         {% endfor %}
-        <button class="button button-primary button-full" type="submit">Check status</button>
+        <div class="form-actions">
+            <button class="btn btn-primary" type="submit">Check allowance status</button>
+            <a class="btn btn-secondary" href="{% url 'allowances:list' %}">Back to claims</a>
+        </div>
     </form>
-    <p class="form-foot"><a href="{% url 'allowances:list' %}">Back to allowance list</a></p>
 </section>
 {% endblock %}

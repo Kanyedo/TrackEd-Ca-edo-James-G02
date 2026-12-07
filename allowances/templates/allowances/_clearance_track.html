@@ -1,0 +1,62 @@
+<section class="clearance-panel" aria-label="Allowance clearance pipeline">
+    <div class="clearance-head">
+        <div class="clearance-meta">
+            <span class="clearance-ref">{{ record.reference_number }}</span>
+            <span class="muted">{{ record.term }}</span>
+            <span class="badge badge-{{ record.status }}">{{ record.get_status_display }}</span>
+            {% if record.queue_position %}
+                <span class="badge badge-in_queue mono">Queue #{{ record.queue_position }}</span>
+            {% endif %}
+        </div>
+        {% if show_detail_link %}
+            <a class="btn btn-secondary btn-sm" href="{% url 'allowances:detail' record.pk %}">Open full ledger</a>
+        {% elif record.is_locked %}
+            <span class="muted">Released and locked</span>
+        {% endif %}
+    </div>
+
+    <div class="clearance-track">
+        {% for step in steps %}
+            {% if forloop.counter == 3 %}
+                <div class="billing-gate {% if billing and billing.status == 'submitted' %}is-cleared{% elif billing and billing.is_overdue %}is-overdue{% endif %}">
+                    <span class="billing-gate-title">
+                        {% if billing and billing.status == 'submitted' %}
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6L9 17l-5-5"/></svg>
+                            Billing cleared
+                        {% else %}
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                            School billing gate
+                        {% endif %}
+                    </span>
+                    <span class="billing-gate-sub">
+                        {% if billing and billing.status == 'submitted' %}
+                            Submitted {{ billing.submitted_date|date:"M j, Y" }}
+                        {% elif billing and billing.is_overdue %}
+                            Pending · {{ billing.days_late }}d overdue
+                        {% elif billing %}
+                            Pending · due {{ billing.due_date|date:"M j, Y" }}
+                        {% else %}
+                            Awaiting school submission
+                        {% endif %}
+                    </span>
+                </div>
+            {% endif %}
+
+            <div class="track-stage is-{{ step.state }}">
+                <span class="track-stage-index">0{{ forloop.counter }}</span>
+                <span class="track-stage-label">{{ step.label }}</span>
+                <span class="track-stage-sub">
+                    {% if step.value == 'in_queue' and record.queue_position %}
+                        Position #{{ record.queue_position }}
+                    {% elif step.state == 'done' %}
+                        Completed
+                    {% elif step.state == 'current' %}
+                        Current stage
+                    {% else %}
+                        Upcoming
+                    {% endif %}
+                </span>
+            </div>
+        {% endfor %}
+    </div>
+</section>
