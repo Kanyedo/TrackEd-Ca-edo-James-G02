@@ -1,62 +1,83 @@
-<section class="clearance-panel" aria-label="Allowance clearance pipeline">
+<section class="clearance-box" aria-label="Allowance release progress">
     <div class="clearance-head">
         <div class="clearance-meta">
             <span class="clearance-ref">{{ record.reference_number }}</span>
             <span class="muted">{{ record.term }}</span>
-            <span class="badge badge-{{ record.status }}">{{ record.get_status_display }}</span>
+            <span class="status-tag status-{{ record.status }}">{{ record.get_status_display }}</span>
             {% if record.queue_position %}
-                <span class="badge badge-in_queue mono">Queue #{{ record.queue_position }}</span>
+                <span class="status-tag status-in_queue mono">Queue #{{ record.queue_position }}</span>
             {% endif %}
         </div>
         {% if show_detail_link %}
-            <a class="btn btn-secondary btn-sm" href="{% url 'allowances:detail' record.pk %}">Open full ledger</a>
+            <a class="btn btn-secondary btn-sm" href="{% url 'allowances:detail' record.pk %}">View claim details</a>
         {% elif record.is_locked %}
             <span class="muted">Released and locked</span>
         {% endif %}
     </div>
 
-    <div class="clearance-track">
-        {% for step in steps %}
-            {% if forloop.counter == 3 %}
-                <div class="billing-gate {% if billing and billing.status == 'submitted' %}is-cleared{% elif billing and billing.is_overdue %}is-overdue{% endif %}">
-                    <span class="billing-gate-title">
-                        {% if billing and billing.status == 'submitted' %}
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6L9 17l-5-5"/></svg>
-                            Billing cleared
-                        {% else %}
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                            School billing gate
-                        {% endif %}
-                    </span>
-                    <span class="billing-gate-sub">
-                        {% if billing and billing.status == 'submitted' %}
-                            Submitted {{ billing.submitted_date|date:"M j, Y" }}
-                        {% elif billing and billing.is_overdue %}
-                            Pending · {{ billing.days_late }}d overdue
-                        {% elif billing %}
-                            Pending · due {{ billing.due_date|date:"M j, Y" }}
-                        {% else %}
-                            Awaiting school submission
-                        {% endif %}
-                    </span>
-                </div>
-            {% endif %}
+    <div class="clearance-summary">
+        <div class="alert {% if record.status == 'released' %}alert-success{% elif billing and billing.status == 'submitted' %}alert-info{% elif billing and billing.is_overdue %}alert-error{% else %}alert-warn{% endif %}">
+            <p>
+                <strong>What happens next:</strong>
+                {% if record.status == 'released' %}
+                    Your allowance for {{ record.term }} has been released. No further action is needed.
+                {% elif record.status == 'for_release' %}
+                    Your school's billing is cleared and your allowance is ready for release. Follow CCCSP release announcements for claiming schedules.
+                {% elif billing and billing.status == 'submitted' %}
+                    Your partner school's billing is submitted. CCCSP staff are processing your claim{% if record.queue_position %} (queue position #{{ record.queue_position }}){% endif %}. You do not need to visit the CCCSP office.
+                {% elif billing and billing.is_overdue %}
+                    Release is waiting on your school's billing submission, which is {{ billing.days_late }} day{{ billing.days_late|pluralize }} overdue (due {{ billing.due_date|date:"M j, Y" }}). Check with your school's scholarship coordinator—you do not need to line up at the CCCSP office.
+                {% elif billing %}
+                    Release is waiting on your school's billing submission (due {{ billing.due_date|date:"M j, Y" }}). You do not need to visit the CCCSP office while billing is pending.
+                {% else %}
+                    Release cannot move to For release until your partner school submits its billing documents for {{ record.term }}. You do not need to visit the CCCSP office yet.
+                {% endif %}
+            </p>
+        </div>
 
-            <div class="track-stage is-{{ step.state }}">
-                <span class="track-stage-index">0{{ forloop.counter }}</span>
-                <span class="track-stage-label">{{ step.label }}</span>
-                <span class="track-stage-sub">
-                    {% if step.value == 'in_queue' and record.queue_position %}
-                        Position #{{ record.queue_position }}
-                    {% elif step.state == 'done' %}
-                        Completed
-                    {% elif step.state == 'current' %}
-                        Current stage
-                    {% else %}
-                        Upcoming
-                    {% endif %}
-                </span>
-            </div>
-        {% endfor %}
+        <ol class="clearance-steps" aria-label="Allowance pipeline stages">
+            {% for step in steps %}
+                {% if forloop.counter == 3 %}
+                    <li class="billing-gate-step {% if billing and billing.status == 'submitted' %}is-cleared{% elif billing and billing.is_overdue %}is-overdue{% endif %}">
+                        <span class="billing-gate-label">
+                            {% if billing and billing.status == 'submitted' %}
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true" focusable="false"><path d="M20 6L9 17l-5-5"/></svg>
+                                School billing cleared
+                            {% else %}
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true" focusable="false"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                                School billing required
+                            {% endif %}
+                        </span>
+                        <span class="clearance-step-note">
+                            {% if billing and billing.status == 'submitted' %}
+                                Submitted {{ billing.submitted_date|date:"M j, Y" }}
+                            {% elif billing and billing.is_overdue %}
+                                Pending ({{ billing.days_late }} day{{ billing.days_late|pluralize }} overdue)
+                            {% elif billing %}
+                                Pending (due {{ billing.due_date|date:"M j, Y" }})
+                            {% else %}
+                                Not yet submitted by school
+                            {% endif %}
+                        </span>
+                    </li>
+                {% endif %}
+
+                <li class="clearance-step is-{{ step.state }}">
+                    <span class="clearance-step-num">Step {{ forloop.counter }}</span>
+                    <span class="clearance-step-label">{{ step.label }}</span>
+                    <span class="clearance-step-note">
+                        {% if step.value == 'in_queue' and record.queue_position %}
+                            Queue #{{ record.queue_position }}
+                        {% elif step.state == 'done' %}
+                            Completed
+                        {% elif step.state == 'current' %}
+                            Current stage
+                        {% else %}
+                            Upcoming
+                        {% endif %}
+                    </span>
+                </li>
+            {% endfor %}
+        </ol>
     </div>
 </section>

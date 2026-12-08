@@ -1,12 +1,12 @@
 {% extends "accounts/base.html" %}
-{% block title %}Allowance claims · TrackEd Cebu{% endblock %}
+{% block title %}Allowances - TrackEd Cebu{% endblock %}
 {% block content %}
-<header class="page-header">
+<header class="page-head">
     <div>
-        <h1>{% if is_staff %}Allowance claims{% else %}My allowance claims{% endif %}</h1>
-        <p class="subtitle">{% if is_staff %}Manage scholar allowance claims and release queue positions per academic term.{% else %}Track your allowance pipeline, school billing clearance, and queue position.{% endif %}</p>
+        <h1>{% if is_staff %}Allowance claims{% else %}My allowances{% endif %}</h1>
+        <p class="page-lead">{% if is_staff %}Review and update scholar allowance claims per academic term.{% else %}Follow your allowance progress, school billing status, and queue position.{% endif %}</p>
     </div>
-    <div class="header-actions">
+    <div class="head-actions">
         <a class="btn btn-secondary" href="{% url 'allowances:lookup' %}">Look up reference</a>
         {% if is_staff %}<a class="btn btn-primary" href="{% url 'allowances:create' %}">New allowance claim</a>{% endif %}
     </div>
@@ -14,7 +14,7 @@
 
 <form class="toolbar" method="get">
     <input type="search" name="q" value="{{ q }}" placeholder="{% if is_staff %}Search reference, scholar, or school year{% else %}Search reference or school year{% endif %}" aria-label="Search claims">
-    <select name="status" aria-label="Filter by status">
+    <select name="status" aria-label="Filter by stage">
         <option value="">All stages</option>
         {% for value, label in statuses %}
             <option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>
@@ -26,29 +26,29 @@
 
 {% if page_obj.object_list %}
 <div class="table-wrap">
-    <table class="ledger-table">
+    <table class="data-table data-table-stacked">
         <thead>
             <tr>
                 <th>Reference</th>
                 {% if is_staff %}<th>Scholar</th>{% endif %}
-                <th>Term</th>
+                <th>Academic term</th>
                 <th>Stage</th>
                 <th>Queue</th>
-                <th>Updated</th>
-                <th><span class="visually-hidden">Actions</span></th>
+                <th>Last updated</th>
+                <th class="col-actions"><span class="visually-hidden">Actions</span></th>
             </tr>
         </thead>
         <tbody>
             {% for record in page_obj %}
             <tr>
-                <td><a class="mono" href="{% url 'allowances:detail' record.pk %}"><strong>{{ record.reference_number }}</strong></a></td>
-                {% if is_staff %}<td>{{ record.scholar.get_full_name|default:record.scholar.username }}</td>{% endif %}
-                <td>{{ record.term }}</td>
-                <td><span class="badge badge-{{ record.status }}">{{ record.get_status_display }}</span></td>
-                <td class="mono">{% if record.queue_position %}#{{ record.queue_position }}{% else %}—{% endif %}</td>
-                <td>{{ record.updated_at|date:"M j, Y" }}</td>
-                <td class="col-actions">
-                    <a href="{% url 'allowances:detail' record.pk %}">Open</a>
+                <td data-label="Reference"><a class="mono" href="{% url 'allowances:detail' record.pk %}"><strong>{{ record.reference_number }}</strong></a></td>
+                {% if is_staff %}<td data-label="Scholar">{{ record.scholar.get_full_name|default:record.scholar.username }}</td>{% endif %}
+                <td data-label="Academic term">{{ record.term }}</td>
+                <td data-label="Stage"><span class="status-tag status-{{ record.status }}">{{ record.get_status_display }}</span></td>
+                <td data-label="Queue" class="mono">{% if record.queue_position %}#{{ record.queue_position }}{% else %}None{% endif %}</td>
+                <td data-label="Last updated">{{ record.updated_at|date:"M j, Y" }}</td>
+                <td data-label="Actions" class="col-actions">
+                    <a href="{% url 'allowances:detail' record.pk %}">View</a>
                     {% if is_staff and not record.is_locked %}<a href="{% url 'allowances:update' record.pk %}">Update</a>{% endif %}
                 </td>
             </tr>
@@ -58,15 +58,22 @@
 </div>
 {% if page_obj.has_other_pages %}
 <nav class="pagination" aria-label="Pagination">
-    <div>{% if page_obj.has_previous %}<a href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">← Previous</a>{% endif %}</div>
+    <div>{% if page_obj.has_previous %}<a href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">Previous</a>{% endif %}</div>
     <span class="num">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
-    <div>{% if page_obj.has_next %}<a href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Next →</a>{% endif %}</div>
+    <div>{% if page_obj.has_next %}<a href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Next</a>{% endif %}</div>
 </nav>
 {% endif %}
 {% else %}
-<section class="empty-box">
-    <h2>{% if q or status %}No claims match your filters{% else %}No allowance claims yet{% endif %}</h2>
-    <p>{% if q or status %}Try another search term or clear the active filter.{% elif is_staff %}Create the first allowance claim to begin tracking.{% else %}Your allowance claims will appear here once CCCSP staff record them.{% endif %}</p>
+<section class="empty-state">
+    {% if q or status %}
+        <h2>No allowance claims match your filters</h2>
+        <p>Try a different search term or clear your active filter to see all available records.</p>
+        <a class="btn btn-secondary" href="{% url 'allowances:list' %}">Clear filters</a>
+    {% else %}
+        <h2>No allowance claims recorded yet</h2>
+        <p>{% if is_staff %}Create the first allowance claim to start tracking a scholar's progress.{% else %}Your allowance claims will appear here once CCCSP staff add them.{% endif %}</p>
+        {% if is_staff %}<a class="btn btn-primary" href="{% url 'allowances:create' %}">New allowance claim</a>{% endif %}
+    {% endif %}
 </section>
 {% endif %}
 {% endblock %}

@@ -1,25 +1,32 @@
 {% extends "accounts/base.html" %}
-{% block title %}{% if mode == "create" %}New allowance claim{% else %}Update {{ record.reference_number }}{% endif %} · TrackEd Cebu{% endblock %}
+{% block title %}{% if mode == "create" %}New allowance claim{% else %}Update {{ record.reference_number }}{% endif %} - TrackEd Cebu{% endblock %}
 {% block content %}
-<header class="page-header">
-    <div>
-        <h1>{% if mode == "create" %}New allowance claim{% else %}Update <span class="mono">{{ record.reference_number }}</span>{% endif %}</h1>
-        <p class="subtitle">{% if mode == "create" %}New claims start in Awaiting billing with an auto-generated reference number.{% else %}Claims move strictly forward. For release and Released require submitted partner-school billing.{% endif %}</p>
-    </div>
-</header>
+<div class="measure-reading">
+    <header class="page-head">
+        <div>
+            <h1>{% if mode == "create" %}New allowance claim{% else %}Update <span class="mono">{{ record.reference_number }}</span>{% endif %}</h1>
+            <p class="page-lead">
+                {% if mode == "create" %}
+                    New claims start in Awaiting billing with an auto-generated reference number.
+                {% else %}
+                    Claims move forward in order: Awaiting billing, In queue, For release, then Released. For release and Released require a submitted partner-school billing record for the same term.
+                {% endif %}
+            </p>
+        </div>
+    </header>
 
-<section class="form-sheet form-sheet-wide">
     <form method="post" novalidate>
         {% csrf_token %}
-        {% if form.non_field_errors %}<div class="message message-error" style="margin-bottom:16px;">{{ form.non_field_errors }}</div>{% endif %}
+        {% if form.non_field_errors %}
+            <div class="alert alert-error" role="alert">{{ form.non_field_errors }}</div>
+        {% endif %}
         <div class="form-grid">
             {% for field in form %}
-                <div class="form-field{% if field.name == 'remarks' or field.name == 'scholar' %} field-span{% endif %}">
-                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                    {{ field }}
-                    {% if field.help_text %}<div class="help-text">{{ field.help_text }}</div>{% endif %}
-                    {% if field.errors %}<div class="field-errors">{{ field.errors }}</div>{% endif %}
-                </div>
+                {% if field.name == 'remarks' or field.name == 'scholar' %}
+                    {% include "accounts/_form_field.html" with field=field span=True %}
+                {% else %}
+                    {% include "accounts/_form_field.html" with field=field %}
+                {% endif %}
             {% endfor %}
         </div>
         <div class="form-actions">
@@ -27,5 +34,5 @@
             <a class="btn btn-secondary" href="{% if mode == 'update' %}{% url 'allowances:detail' record.pk %}{% else %}{% url 'allowances:list' %}{% endif %}">Cancel</a>
         </div>
     </form>
-</section>
+</div>
 {% endblock %}

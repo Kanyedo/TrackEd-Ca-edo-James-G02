@@ -1,12 +1,12 @@
 {% extends "accounts/base.html" %}
-{% block title %}Partner schools · System setup · TrackEd Cebu{% endblock %}
+{% block title %}Partner schools - Admin - TrackEd Cebu{% endblock %}
 {% block content %}
-<header class="page-header">
+<header class="page-head">
     <div>
         <h1>Partner schools</h1>
-        <p class="subtitle">Master list of tertiary educational institutions participating in the CCCSP.</p>
+        <p class="page-lead">Master list of tertiary schools participating in the Cebu City College Scholarship Program.</p>
     </div>
-    <div class="header-actions">
+    <div class="head-actions">
         <a class="btn btn-primary" href="{% url 'portal:manage_school_create' %}">Add partner school</a>
     </div>
 </header>
@@ -14,23 +14,32 @@
 
 {% if schools %}
 <div class="table-wrap">
-    <table class="ledger-table">
+    <table class="data-table data-table-stacked">
         <thead>
-            <tr><th>School name</th><th>Contact person</th><th>Status</th><th><span class="visually-hidden">Actions</span></th></tr>
+            <tr>
+                <th>School name</th>
+                <th>Contact person</th>
+                <th>Status</th>
+                <th class="col-actions"><span class="visually-hidden">Actions</span></th>
+            </tr>
         </thead>
         <tbody>
             {% for school in schools %}
             <tr>
-                <td><strong>{{ school.school_name }}</strong></td>
-                <td>{{ school.contact_person|default:"—" }}</td>
-                <td><span class="badge {% if school.is_active %}badge-submitted{% else %}badge-inactive{% endif %}">{% if school.is_active %}Active{% else %}Inactive{% endif %}</span></td>
-                <td class="col-actions"><a href="{% url 'portal:manage_school_edit' school.pk %}">Edit</a></td>
+                <td data-label="School name"><strong>{{ school.school_name }}</strong></td>
+                <td data-label="Contact person">{{ school.contact_person|default:"Not listed" }}</td>
+                <td data-label="Status"><span class="status-tag {% if school.is_active %}status-submitted{% else %}status-inactive{% endif %}">{% if school.is_active %}Active{% else %}Inactive{% endif %}</span></td>
+                <td data-label="Actions" class="col-actions"><a href="{% url 'portal:manage_school_edit' school.pk %}">Edit</a></td>
             </tr>
             {% endfor %}
         </tbody>
     </table>
 </div>
 {% else %}
-<section class="empty-box"><h2>No partner schools yet</h2><p>Add your first partner school to link student profiles and billing records.</p></section>
+<section class="empty-state">
+    <h2>No partner schools recorded</h2>
+    <p>Add a partner school so students can select their institution and staff can log billing submissions.</p>
+    <a class="btn btn-primary" href="{% url 'portal:manage_school_create' %}">Add partner school</a>
+</section>
 {% endif %}
 {% endblock %}

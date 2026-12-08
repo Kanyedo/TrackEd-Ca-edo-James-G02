@@ -4,27 +4,49 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Server error · TrackEd Cebu</title>
+    <title>Server error - TrackEd Cebu</title>
     <link rel="stylesheet" href="{% static 'accounts/style.css' %}">
 </head>
 <body>
     {# Rendered without a request context, so it must not rely on user, messages, or the database. #}
-    <header class="topbar">
-        <a class="brand" href="/">
-            <span class="brand-mark">T</span>
-            <span>TrackEd <span class="brand-light">Cebu</span></span>
-        </a>
-    </header>
-    <main class="page">
-        <section class="form-panel form-panel-narrow error-page">
-            <p class="eyebrow">ERROR 500</p>
-            <h1>Something went wrong on our side</h1>
-            <p class="muted">The error has been logged. Your data was not changed. Please go back and try again in a moment.</p>
-            <div class="form-actions">
-                <a class="button button-primary" href="/">Back to TrackEd Cebu</a>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <div class="site-shell">
+        <header class="site-header">
+            <div class="site-header-inner">
+                <a class="brand-link" href="/">
+                    <span class="brand-mark-svg" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                            <path d="M4 5.5H20V8.5H13.5V19H10.5V8.5H4V5.5Z" fill="currentColor"/>
+                            <rect x="15.5" y="13.5" width="4.5" height="2" rx="0.5" fill="currentColor" class="brand-mark-accent"/>
+                            <rect x="15.5" y="17" width="4.5" height="2" rx="0.5" fill="currentColor" class="brand-mark-accent"/>
+                        </svg>
+                    </span>
+                    <span class="brand-text">
+                        <span class="brand-name">TrackEd Cebu</span>
+                        <span class="brand-office">Cebu City College Scholarship Program</span>
+                    </span>
+                </a>
             </div>
-        </section>
-    </main>
-    <footer class="footer">TrackEd Cebu · CCCSP Scholarship Tracking and Eligibility System</footer>
+        </header>
+        <main id="main-content" class="site-main" tabindex="-1">
+            <div class="measure-narrow">
+                <p class="error-code">Error 500</p>
+                <header class="page-head">
+                    <div>
+                        <h1>Something went wrong on our side</h1>
+                        <p class="page-lead">The error has been logged and your data was not changed. Please wait a moment and try again.</p>
+                    </div>
+                </header>
+                <div class="form-actions">
+                    <a class="btn btn-primary" href="/">Return to TrackEd Cebu</a>
+                </div>
+            </div>
+        </main>
+        <footer class="site-footer">
+            <div class="site-footer-inner">
+                <p>TrackEd Cebu, Cebu City College Scholarship Program. This portal tracks status only and does not release funds.</p>
+            </div>
+        </footer>
+    </div>
 </body>
 </html>

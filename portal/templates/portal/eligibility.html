@@ -1,88 +1,106 @@
 {% extends "accounts/base.html" %}
-{% block title %}Eligibility Pre-Checker · TrackEd Cebu{% endblock %}
+{% block title %}Eligibility check - TrackEd Cebu{% endblock %}
 {% block content %}
-<header class="page-header">
+<header class="page-head">
     <div>
-        <h1>CCCSP Eligibility Pre-Checker</h1>
-        <p class="subtitle">Answer four questions to check if you likely qualify under active CCCSP rules before submitting a physical application.</p>
+        <h1>CCCSP eligibility pre-checker</h1>
+        <p class="page-lead">Answer four questions to check if you likely qualify under current CCCSP criteria before submitting a formal application.</p>
     </div>
 </header>
 
-<div class="notice-bar">
-    <strong>Non-binding advisory check:</strong> Results are evaluated against active CCCSP rules stored by the program administrator. Running this pre-check does not create or submit a scholarship application.
+<div class="alert alert-info">
+    <p><strong>Advisory check only:</strong> Results are estimates based on current CCCSP rules. Running this check does not create or submit a scholarship application.</p>
 </div>
 
-<section class="split-grid">
-    <div class="form-sheet">
-        <h2 style="margin:0 0 4px;font-size:1.05rem;">Eligibility questionnaire</h2>
-        <p class="muted" style="margin:0 0 18px;">All four answers are required.</p>
-        <form method="post" novalidate>
+{% if not has_rules %}
+    <div class="alert alert-warn" role="status">
+        <p><strong>Pre-checker unavailable:</strong> No active eligibility criteria are currently configured by the CCCSP administrator. Please check back later or read the <a href="{% url 'portal:faq' %}">FAQ and requirements guide</a>.</p>
+    </div>
+{% endif %}
+
+<section class="split-layout">
+    <div>
+        <h2>Eligibility questionnaire</h2>
+        <p class="muted">All four answers are required. For household income, enter the combined yearly total (for example, PHP 20,000 per month is 240000 per year).</p>
+        <form class="form-stack" method="post" novalidate>
             {% csrf_token %}
-            {% if form.non_field_errors %}<div class="message message-error" style="margin-bottom:14px;">{{ form.non_field_errors }}</div>{% endif %}
+            {% if form.non_field_errors %}
+                <div class="alert alert-error" role="alert">{{ form.non_field_errors }}</div>
+            {% endif %}
             {% for field in form %}
-                <div class="form-field">
-                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                    {{ field }}
-                    {% if field.help_text %}<div class="help-text">{{ field.help_text }}</div>{% endif %}
-                    {% if field.errors %}<div class="field-errors">{{ field.errors }}</div>{% endif %}
-                </div>
+                {% include "accounts/_form_field.html" with field=field %}
             {% endfor %}
-            <div class="form-actions">
-                <button class="btn btn-primary btn-full" type="submit"{% if not has_rules %} disabled{% endif %}>Evaluate eligibility</button>
+            <div>
+                <button class="btn btn-primary btn-full" type="submit"{% if not has_rules %} disabled{% endif %}>Check eligibility</button>
             </div>
         </form>
     </div>
 
     <div>
         {% if check_result %}
-            <section class="outcome-banner {% if check_result.result == 'LIKELY_ELIGIBLE' %}is-eligible{% else %}is-ineligible{% endif %}" aria-live="polite">
-                <span class="badge {% if check_result.result == 'LIKELY_ELIGIBLE' %}badge-eligible{% else %}badge-ineligible{% endif %}">
-                    {{ check_result.get_result_display }}
-                </span>
-                {% if check_result.result == 'LIKELY_ELIGIBLE' %}
-                    <h2>All active pre-check rules passed</h2>
-                    <p>You appear to meet the current baseline criteria. Review the <a href="{% url 'portal:faq' %}">FAQ &amp; requirements guide</a> to prepare your physical application for the CCCSP office.</p>
-                {% else %}
-                    <h2>One or more criteria were not met</h2>
-                    <p>Review each failed rule rationale below before submitting a formal application.</p>
-                {% endif %}
-            </section>
-
-            <ul class="rule-list">
-                {% for item in details %}
-                <li>
-                    <div class="rule-row-top">
-                        <strong>{{ item.rule.get_criterion_display }}</strong>
-                        <span class="badge {% if item.passed %}badge-eligible{% else %}badge-ineligible{% endif %}">
-                            {% if item.passed %}Passed{% else %}Not met{% endif %}
-                        </span>
-                    </div>
-                    {% if not item.passed %}
-                        <p class="rule-reason">{{ item.rule.failure_reason }}</p>
-                    {% endif %}
-                </li>
-                {% endfor %}
-            </ul>
-        {% else %}
-            <div class="panel">
-                <div class="panel-head"><h2>How evaluation works</h2></div>
-                <div class="panel-body">
-                    <p style="margin-top:0;font-size:0.9rem;color:var(--ink-secondary);">Every active rule in the CCCSP rule-base must pass for a <strong>Likely eligible</strong> outcome. If any rule fails, its plain-English reason is shown immediately.</p>
-                    {% if recent_checks %}
-                        <h3 style="margin:18px 0 10px;font-size:0.84rem;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.05em;">Your recent checks</h3>
-                        <table class="ledger-table">
-                            <tbody>
-                                {% for check in recent_checks %}
-                                <tr>
-                                    <td>{{ check.checked_at|date:"M j, Y g:i A" }}</td>
-                                    <td style="text-align:right;"><span class="badge {% if check.result == 'LIKELY_ELIGIBLE' %}badge-eligible{% else %}badge-ineligible{% endif %}">{{ check.get_result_display }}</span></td>
-                                </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
+            <section aria-live="polite">
+                <div class="alert {% if check_result.result == 'LIKELY_ELIGIBLE' %}alert-success{% else %}alert-error{% endif %}">
+                    <p><strong>Result: {{ check_result.get_result_display }}</strong></p>
+                    {% if check_result.result == 'LIKELY_ELIGIBLE' %}
+                        <p>You met all active CCCSP pre-check criteria. Review the <a href="{% url 'portal:faq' %}">FAQ and requirements guide</a> to prepare your physical documents for the CCCSP office.</p>
+                    {% else %}
+                        <p>One or more criteria were not met. Review the reasons below before submitting a formal application.</p>
                     {% endif %}
                 </div>
-            </div>
+
+                <h2>Criteria breakdown</h2>
+                <ul class="rule-list">
+                    {% for item in details %}
+                    <li>
+                        <div class="rule-row-top">
+                            <strong>{{ item.rule.get_criterion_display }}</strong>
+                            <span class="status-tag {% if item.passed %}status-eligible{% else %}status-ineligible{% endif %}">
+                                {% if item.passed %}Passed{% else %}Not met{% endif %}
+                            </span>
+                        </div>
+                        <p class="muted">Your answer: <span class="mono">{{ item.answer_value }}</span></p>
+                        {% if not item.passed %}
+                            <p class="rule-reason">{{ item.rule.failure_reason }}</p>
+                        {% endif %}
+                    </li>
+                    {% endfor %}
+                </ul>
+            </section>
+        {% else %}
+            <section>
+                <h2>How this check works</h2>
+                <p class="muted">Every active rule set by the CCCSP administrator must pass for a Likely eligible result. If any criterion fails, its specific reason is shown immediately.</p>
+            </section>
+        {% endif %}
+
+        {% if recent_checks %}
+            <section class="section-block">
+                <div class="section-head">
+                    <h2>Your recent checks</h2>
+                </div>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Outcome</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for check in recent_checks %}
+                            <tr>
+                                <td>{{ check.checked_at|date:"M j, Y g:i A" }}</td>
+                                <td>
+                                    <span class="status-tag {% if check.result == 'LIKELY_ELIGIBLE' %}status-eligible{% else %}status-ineligible{% endif %}">
+                                        {{ check.get_result_display }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
         {% endif %}
     </div>
 </section>

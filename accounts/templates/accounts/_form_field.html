@@ -1,0 +1,21 @@
+{% if field.field.widget.input_type == 'checkbox' %}
+<div class="field field-checkbox">
+    {{ field }}
+    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+    {% if field.help_text %}
+        <div class="field-help" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</div>
+    {% endif %}
+    {% if field.errors %}<div class="field-errors">{{ field.errors }}</div>{% endif %}
+</div>
+{% else %}
+<div class="field{% if span %} field-span{% endif %}">
+    <label for="{{ field.id_for_label }}">
+        {{ field.label }}{% if not field.field.required %} <span class="field-optional">(optional)</span>{% endif %}
+    </label>
+    {{ field }}
+    {% if field.help_text %}
+        <div class="field-help" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</div>
+    {% endif %}
+    {% if field.errors %}<div class="field-errors">{{ field.errors }}</div>{% endif %}
+</div>
+{% endif %}
