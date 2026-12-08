@@ -1,12 +1,12 @@
 {% extends "accounts/base.html" %}
-{% block title %}Academic terms · System setup · TrackEd Cebu{% endblock %}
+{% block title %}Academic terms - Admin - TrackEd Cebu{% endblock %}
 {% block content %}
-<header class="page-header">
+<header class="page-head">
     <div>
         <h1>Academic terms</h1>
-        <p class="subtitle">Define school years and semesters framing allowance claims and school billing cycles.</p>
+        <p class="page-lead">Define school years and semesters for allowance claims and school billing deadlines.</p>
     </div>
-    <div class="header-actions">
+    <div class="head-actions">
         <a class="btn btn-primary" href="{% url 'portal:manage_term_create' %}">Add academic term</a>
     </div>
 </header>
@@ -14,24 +14,34 @@
 
 {% if terms %}
 <div class="table-wrap">
-    <table class="ledger-table">
+    <table class="data-table data-table-stacked">
         <thead>
-            <tr><th>School year</th><th>Semester</th><th>Start date</th><th>End date</th><th><span class="visually-hidden">Actions</span></th></tr>
+            <tr>
+                <th>School year</th>
+                <th>Semester</th>
+                <th>Start date</th>
+                <th>End date</th>
+                <th class="col-actions"><span class="visually-hidden">Actions</span></th>
+            </tr>
         </thead>
         <tbody>
             {% for term in terms %}
             <tr>
-                <td class="mono"><strong>{{ term.school_year }}</strong></td>
-                <td>{{ term.get_semester_display }}</td>
-                <td>{{ term.start_date|date:"M j, Y" }}</td>
-                <td>{{ term.end_date|date:"M j, Y" }}</td>
-                <td class="col-actions"><a href="{% url 'portal:manage_term_edit' term.pk %}">Edit</a></td>
+                <td data-label="School year" class="mono"><strong>{{ term.school_year }}</strong></td>
+                <td data-label="Semester">{{ term.get_semester_display }}</td>
+                <td data-label="Start date">{{ term.start_date|date:"M j, Y" }}</td>
+                <td data-label="End date">{{ term.end_date|date:"M j, Y" }}</td>
+                <td data-label="Actions" class="col-actions"><a href="{% url 'portal:manage_term_edit' term.pk %}">Edit</a></td>
             </tr>
             {% endfor %}
         </tbody>
     </table>
 </div>
 {% else %}
-<section class="empty-box"><h2>No academic terms yet</h2><p>Add an academic term before creating allowance claims or billing submissions.</p></section>
+<section class="empty-state">
+    <h2>No academic terms recorded</h2>
+    <p>Add an academic term before creating allowance claims or school billing submissions.</p>
+    <a class="btn btn-primary" href="{% url 'portal:manage_term_create' %}">Add academic term</a>
+</section>
 {% endif %}
 {% endblock %}

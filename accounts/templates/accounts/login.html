@@ -1,49 +1,33 @@
 {% extends "accounts/base.html" %}
-{% block title %}Log in · TrackEd Cebu{% endblock %}
+{% block title %}Log in - TrackEd Cebu{% endblock %}
 {% block content %}
-<section class="auth-split">
-    <div class="auth-civic-panel">
+<div class="measure-narrow">
+    <header class="page-head">
         <div>
-            <h1>CCCSP Scholarship Tracking &amp; Eligibility Portal</h1>
-            <p>Track allowance release status, partner-school billing clearance, and queue positions online without visiting the CCCSP office in person.</p>
-            <ul class="auth-checklist">
-                <li>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6L9 17l-5-5"/></svg>
-                    <span>Live 4-stage allowance tracking with school billing gate visibility</span>
-                </li>
-                <li>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6L9 17l-5-5"/></svg>
-                    <span>Automatic in-app notifications whenever your claim moves forward</span>
-                </li>
-                <li>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6L9 17l-5-5"/></svg>
-                    <span>Rule-based advisory eligibility pre-checker for prospective applicants</span>
-                </li>
-            </ul>
+            <h1>Log in</h1>
+            <p class="page-lead">Enter your email address or username and password to check your scholarship status or manage records.</p>
         </div>
-        <div class="auth-public-links">
-            <a href="{% url 'portal:eligibility' %}">Run eligibility check →</a>
-            <a href="{% url 'portal:faq' %}">FAQ &amp; requirements →</a>
-        </div>
-    </div>
+    </header>
 
-    <div class="auth-form-pane">
-        <h2>Sign in</h2>
-        <p class="subtitle">Use your registered email address or username.</p>
-        <form method="post" novalidate>
-            {% csrf_token %}
-            {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
-            {% if form.non_field_errors %}<div class="message message-error" style="margin-bottom:14px;">{{ form.non_field_errors }}</div>{% endif %}
-            {% for field in form %}
-                <div class="form-field">
-                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                    {{ field }}
-                    {% if field.errors %}<div class="field-errors">{{ field.errors }}</div>{% endif %}
-                </div>
-            {% endfor %}
+    <form class="form-stack" method="post" novalidate>
+        {% csrf_token %}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        {% if form.non_field_errors %}
+            <div class="alert alert-error" role="alert">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        {% for field in form %}
+            {% include "accounts/_form_field.html" with field=field %}
+        {% endfor %}
+
+        <div>
             <button class="btn btn-primary btn-full" type="submit">Log in</button>
-        </form>
-        <p class="auth-foot">New scholar or applicant? <a href="{% url 'accounts:register' %}">Create a student account</a></p>
+        </div>
+    </form>
+
+    <div class="ruled-note">
+        <p>Need a student account? <a href="{% url 'accounts:register' %}">Register as a student</a>.</p>
+        <p>Prospective applicant? You can <a href="{% url 'portal:eligibility' %}">check if you likely qualify</a> or <a href="{% url 'portal:faq' %}">read the requirements guide</a> without logging in.</p>
     </div>
-</section>
+</div>
 {% endblock %}

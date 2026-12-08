@@ -1,35 +1,42 @@
 {% extends "accounts/base.html" %}
-{% block title %}FAQs · System setup · TrackEd Cebu{% endblock %}
+{% block title %}FAQs - Admin - TrackEd Cebu{% endblock %}
 {% block content %}
-<header class="page-header">
+<header class="page-head">
     <div>
         <h1>FAQ entries</h1>
-        <p class="subtitle">Only entries marked Published are visible on the public FAQ &amp; requirements guide.</p>
+        <p class="page-lead">Only entries marked Published appear on the public FAQ and requirements guide.</p>
     </div>
-    <div class="header-actions">
-        <a class="btn btn-primary" href="{% url 'portal:manage_faq_create' %}">Add FAQ</a>
+    <div class="head-actions">
+        <a class="btn btn-primary" href="{% url 'portal:manage_faq_create' %}">Add FAQ entry</a>
     </div>
 </header>
 {% include "portal/_manage_nav.html" with active="faqs" %}
 
 {% if faqs %}
 <div class="table-wrap">
-    <table class="ledger-table">
+    <table class="data-table data-table-stacked">
         <thead>
-            <tr><th>Question</th><th>Visibility</th><th>Updated by</th><th><span class="visually-hidden">Actions</span></th></tr>
+            <tr>
+                <th>Question</th>
+                <th>Visibility</th>
+                <th>Updated by</th>
+                <th class="col-actions"><span class="visually-hidden">Actions</span></th>
+            </tr>
         </thead>
         <tbody>
             {% for faq in faqs %}
             <tr>
-                <td><strong>{{ faq.question|truncatechars:90 }}</strong></td>
-                <td><span class="badge {% if faq.is_published %}badge-submitted{% else %}badge-inactive{% endif %}">{% if faq.is_published %}Published{% else %}Draft{% endif %}</span></td>
-                <td>{{ faq.updated_by.get_full_name|default:faq.updated_by.username }}</td>
-                <td class="col-actions">
-                    <a href="{% url 'portal:manage_faq_edit' faq.pk %}">Edit</a>
-                    <form class="inline-form" method="post" action="{% url 'portal:manage_faq_toggle' faq.pk %}" style="margin-left:10px;">
-                        {% csrf_token %}
-                        <button class="btn btn-secondary btn-sm" type="submit">{% if faq.is_published %}Unpublish{% else %}Publish{% endif %}</button>
-                    </form>
+                <td data-label="Question"><strong>{{ faq.question|truncatechars:90 }}</strong></td>
+                <td data-label="Visibility"><span class="status-tag {% if faq.is_published %}status-submitted{% else %}status-inactive{% endif %}">{% if faq.is_published %}Published{% else %}Draft{% endif %}</span></td>
+                <td data-label="Updated by">{{ faq.updated_by.get_full_name|default:faq.updated_by.username }}</td>
+                <td data-label="Actions" class="col-actions">
+                    <div class="inline-form">
+                        <a href="{% url 'portal:manage_faq_edit' faq.pk %}">Edit</a>
+                        <form method="post" action="{% url 'portal:manage_faq_toggle' faq.pk %}">
+                            {% csrf_token %}
+                            <button class="btn btn-secondary btn-sm" type="submit">{% if faq.is_published %}Unpublish{% else %}Publish{% endif %}</button>
+                        </form>
+                    </div>
                 </td>
             </tr>
             {% endfor %}
@@ -37,6 +44,10 @@
     </table>
 </div>
 {% else %}
-<section class="empty-box"><h2>No FAQ entries yet</h2><p>Create your first FAQ entry to publish CCCSP guidelines.</p></section>
+<section class="empty-state">
+    <h2>No FAQ entries yet</h2>
+    <p>Create an FAQ entry to publish CCCSP guidelines and submission requirements.</p>
+    <a class="btn btn-primary" href="{% url 'portal:manage_faq_create' %}">Add FAQ entry</a>
+</section>
 {% endif %}
 {% endblock %}

@@ -1,40 +1,42 @@
 {% extends "accounts/base.html" %}
-{% block title %}My profile · TrackEd Cebu{% endblock %}
+{% block title %}Profile - TrackEd Cebu{% endblock %}
 {% block content %}
-<header class="page-header">
-    <div>
-        <h1>Account profile</h1>
-        <p class="subtitle">
-            {{ profile_record.get_role_display }}
-            {% if is_student and profile_record.reference_number %} · <span class="mono">{{ profile_record.reference_number }}</span>{% endif %}
-        </p>
-    </div>
-</header>
+<div class="measure-reading">
+    <header class="page-head">
+        <div>
+            <h1>Profile</h1>
+            <p class="page-lead">
+                {{ profile_record.get_role_display }}{% if is_student and profile_record.reference_number %} | Reference <span class="mono">{{ profile_record.reference_number }}</span>{% endif %}
+            </p>
+        </div>
+    </header>
 
-<section class="form-sheet form-sheet-wide">
     <form method="post" novalidate>
         {% csrf_token %}
+        {% if user_form.non_field_errors %}
+            <div class="alert alert-error" role="alert">{{ user_form.non_field_errors }}</div>
+        {% endif %}
+        {% if details_form.non_field_errors %}
+            <div class="alert alert-error" role="alert">{{ details_form.non_field_errors }}</div>
+        {% endif %}
+
         <div class="form-grid">
             {% for field in user_form %}
-                <div class="form-field">
-                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                    {{ field }}
-                    {% if field.errors %}<div class="field-errors">{{ field.errors }}</div>{% endif %}
-                </div>
+                {% include "accounts/_form_field.html" with field=field %}
             {% endfor %}
             {% for field in details_form %}
-                <div class="form-field{% if field.name == 'school' %} field-span{% endif %}">
-                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                    {{ field }}
-                    {% if field.help_text %}<div class="help-text">{{ field.help_text }}</div>{% endif %}
-                    {% if field.errors %}<div class="field-errors">{{ field.errors }}</div>{% endif %}
-                </div>
+                {% if field.name == 'school' %}
+                    {% include "accounts/_form_field.html" with field=field span=True %}
+                {% else %}
+                    {% include "accounts/_form_field.html" with field=field %}
+                {% endif %}
             {% endfor %}
         </div>
+
         <div class="form-actions">
-            <button class="btn btn-primary" type="submit">Save profile changes</button>
-            <a class="btn btn-secondary" href="{% url 'accounts:dashboard' %}">Back to dashboard</a>
+            <button class="btn btn-primary" type="submit">Save profile</button>
+            <a class="btn btn-secondary" href="{% url 'accounts:dashboard' %}">Cancel</a>
         </div>
     </form>
-</section>
+</div>
 {% endblock %}

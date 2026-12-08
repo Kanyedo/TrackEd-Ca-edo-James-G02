@@ -1,71 +1,110 @@
 {% extends "accounts/base.html" %}
-{% block title %}{{ record.reference_number }} · TrackEd Cebu{% endblock %}
+{% block title %}{{ record.reference_number }} - TrackEd Cebu{% endblock %}
 {% block content %}
-<header class="page-header">
-    <div>
-        <h1 class="mono">{{ record.reference_number }}</h1>
-        <p class="subtitle">{{ record.term }} · {{ record.scholar.get_full_name|default:record.scholar.username }}</p>
-    </div>
-    <div class="header-actions">
-        <a class="btn btn-secondary" href="{% url 'allowances:list' %}">Back to claims</a>
-        {% if is_staff and not record.is_locked %}<a class="btn btn-primary" href="{% url 'allowances:update' record.pk %}">Update status</a>{% endif %}
-        {% if is_staff and record.can_delete %}<a class="btn btn-danger" href="{% url 'allowances:delete' record.pk %}">Delete</a>{% endif %}
-    </div>
-</header>
+<div class="measure-reading">
+    <header class="page-head">
+        <div>
+            <h1 class="mono">{{ record.reference_number }}</h1>
+            <p class="page-lead">{{ record.term }} | {{ record.scholar.get_full_name|default:record.scholar.username }}</p>
+        </div>
+        <div class="head-actions">
+            <a class="btn btn-secondary" href="{% url 'allowances:list' %}">Back to allowances</a>
+            {% if is_staff and not record.is_locked %}<a class="btn btn-primary" href="{% url 'allowances:update' record.pk %}">Update status</a>{% endif %}
+            {% if is_staff and record.can_delete %}<a class="btn btn-danger" href="{% url 'allowances:delete' record.pk %}">Delete</a>{% endif %}
+        </div>
+    </header>
 
-{% include "allowances/_clearance_track.html" with record=record billing=billing steps=steps show_detail_link=False %}
+    {% include "allowances/_clearance_track.html" with record=record billing=billing steps=steps show_detail_link=False %}
 
-<section class="split-grid-equal">
-    <div class="panel">
-        <div class="panel-head"><h2>Claim &amp; school billing ledger</h2></div>
-        <div class="panel-body">
-            <dl class="kv-list">
-                <dt>Scholar</dt><dd>{{ record.scholar.get_full_name|default:record.scholar.username }}</dd>
-                {% if student_reference %}<dt>Student reference</dt><dd class="mono">{{ student_reference }}</dd>{% endif %}
-                <dt>Partner school</dt><dd>{{ student_school.school_name|default:"Not assigned" }}</dd>
+    <section class="section-block">
+        <div class="section-head">
+            <h2>Claim and school billing details</h2>
+        </div>
+        <dl class="summary-dl">
+            <div class="summary-row">
+                <dt>Scholar</dt>
+                <dd>{{ record.scholar.get_full_name|default:record.scholar.username }}</dd>
+            </div>
+            {% if student_reference %}
+            <div class="summary-row">
+                <dt>Student reference</dt>
+                <dd class="mono">{{ student_reference }}</dd>
+            </div>
+            {% endif %}
+            <div class="summary-row">
+                <dt>Partner school</dt>
+                <dd>{{ student_school.school_name|default:"Not assigned" }}</dd>
+            </div>
+            <div class="summary-row">
                 <dt>School billing</dt>
                 <dd>
                     {% if billing %}
-                        <span class="badge badge-{{ billing.status }}">{{ billing.get_status_display }}</span>
+                        <span class="status-tag status-{{ billing.status }}">{{ billing.get_status_display }}</span>
                         {% if billing.submitted_date %}
-                            <span class="muted">on {{ billing.submitted_date|date:"M j, Y" }}</span>
+                            <span class="muted">Submitted {{ billing.submitted_date|date:"M j, Y" }}</span>
                         {% else %}
-                            <span class="muted">due {{ billing.due_date|date:"M j, Y" }}</span>
+                            <span class="muted">Due {{ billing.due_date|date:"M j, Y" }}</span>
                         {% endif %}
                         {% if billing.is_overdue %}
-                            <span class="badge badge-overdue mono">{{ billing.days_late }}d late</span>
+                            <span class="status-tag status-overdue num">{{ billing.days_late }} day{{ billing.days_late|pluralize }} overdue</span>
                         {% endif %}
                     {% else %}
-                        <span class="badge badge-pending">Pending (unlogged)</span>
+                        <span class="status-tag status-pending">Not yet submitted by school</span>
                     {% endif %}
                 </dd>
-                <dt>Academic term</dt><dd>{{ record.term }}</dd>
-                <dt>Allowance amount</dt><dd class="mono">₱{{ record.amount|floatformat:"2g" }}</dd>
-                {% if record.queue_position %}<dt>Queue position</dt><dd class="mono">#{{ record.queue_position }}</dd>{% endif %}
-                {% if record.remarks %}<dt>Remarks</dt><dd>{{ record.remarks }}</dd>{% endif %}
-                {% if is_staff %}<dt>Created by</dt><dd>{{ record.created_by.get_full_name|default:record.created_by.username|default:"Unknown" }}</dd>{% endif %}
-                <dt>Last updated</dt><dd>{{ record.updated_at|date:"M j, Y g:i A" }}</dd>
-            </dl>
-        </div>
-    </div>
+            </div>
+            <div class="summary-row">
+                <dt>Academic term</dt>
+                <dd>{{ record.term }}</dd>
+            </div>
+            <div class="summary-row">
+                <dt>Allowance amount</dt>
+                <dd class="mono">PHP {{ record.amount|floatformat:"2g" }}</dd>
+            </div>
+            {% if record.queue_position %}
+            <div class="summary-row">
+                <dt>Queue position</dt>
+                <dd class="mono">#{{ record.queue_position }}</dd>
+            </div>
+            {% endif %}
+            {% if record.remarks %}
+            <div class="summary-row">
+                <dt>Remarks</dt>
+                <dd>{{ record.remarks }}</dd>
+            </div>
+            {% endif %}
+            {% if is_staff %}
+            <div class="summary-row">
+                <dt>Created by</dt>
+                <dd>{{ record.created_by.get_full_name|default:record.created_by.username|default:"Unknown" }}</dd>
+            </div>
+            {% endif %}
+            <div class="summary-row">
+                <dt>Last updated</dt>
+                <dd>{{ record.updated_at|date:"M j, Y g:i A" }}</dd>
+            </div>
+        </dl>
+    </section>
 
-    <div class="panel">
-        <div class="panel-head"><h2>Audit log</h2></div>
-        <div class="panel-body">
-            <ul class="audit-log">
-                {% for entry in history %}
-                <li>
-                    <span class="badge badge-{{ entry.old_status }}">{{ entry.get_old_status_display }}</span>
-                    <span aria-hidden="true" style="margin:0 4px;">→</span>
-                    <span class="badge badge-{{ entry.new_status }}">{{ entry.get_new_status_display }}</span>
-                    <span class="audit-meta">{{ entry.changed_at|date:"M j, Y g:i A" }}{% if is_staff and entry.changed_by %} · {{ entry.changed_by.get_full_name|default:entry.changed_by.username }}{% endif %}</span>
-                    {% if entry.remarks %}<p class="muted" style="margin:4px 0 0;">{{ entry.remarks }}</p>{% endif %}
-                </li>
-                {% empty %}
-                <li class="muted">No status transitions recorded yet.</li>
-                {% endfor %}
-            </ul>
+    <section class="section-block">
+        <div class="section-head">
+            <h2>Status history</h2>
         </div>
-    </div>
-</section>
+        <ul class="audit-list">
+            {% for entry in history %}
+            <li>
+                <div class="audit-transition">
+                    <span class="status-tag status-{{ entry.old_status }}">{{ entry.get_old_status_display }}</span>
+                    <span class="muted">to</span>
+                    <span class="status-tag status-{{ entry.new_status }}">{{ entry.get_new_status_display }}</span>
+                </div>
+                <span class="audit-meta">{{ entry.changed_at|date:"M j, Y g:i A" }}{% if is_staff and entry.changed_by %} by {{ entry.changed_by.get_full_name|default:entry.changed_by.username }}{% endif %}</span>
+                {% if entry.remarks %}<p class="audit-remarks">{{ entry.remarks }}</p>{% endif %}
+            </li>
+            {% empty %}
+            <li class="muted">No status changes recorded yet.</li>
+            {% endfor %}
+        </ul>
+    </section>
+</div>
 {% endblock %}
