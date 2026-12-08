@@ -1,26 +1,32 @@
 {% extends "accounts/base.html" %}
-{% block title %}Look up reference · TrackEd Cebu{% endblock %}
+{% block title %}Look up reference - TrackEd Cebu{% endblock %}
 {% block content %}
-<header class="page-header">
-    <div>
-        <h1>Reference number lookup</h1>
-        <p class="subtitle">Enter your student or claim reference number to open your active allowance ledger.</p>
-    </div>
-</header>
-<section class="form-sheet form-sheet-narrow">
-    <form method="post" novalidate>
+<div class="measure-narrow">
+    <header class="page-head">
+        <div>
+            <h1>Look up a reference number</h1>
+            <p class="page-lead">Enter your student or claim reference number to open your allowance status.</p>
+        </div>
+    </header>
+
+    {% if user.account_profile.reference_number %}
+        <div class="alert alert-info">
+            <p>Your student reference number is <strong class="mono">{{ user.account_profile.reference_number }}</strong>.</p>
+        </div>
+    {% endif %}
+
+    <form class="form-stack" method="post" novalidate>
         {% csrf_token %}
+        {% if form.non_field_errors %}
+            <div class="alert alert-error" role="alert">{{ form.non_field_errors }}</div>
+        {% endif %}
         {% for field in form %}
-            <div class="form-field">
-                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                {{ field }}
-                {% if field.errors %}<div class="field-errors">{{ field.errors }}</div>{% endif %}
-            </div>
+            {% include "accounts/_form_field.html" with field=field %}
         {% endfor %}
         <div class="form-actions">
             <button class="btn btn-primary" type="submit">Check allowance status</button>
-            <a class="btn btn-secondary" href="{% url 'allowances:list' %}">Back to claims</a>
+            <a class="btn btn-secondary" href="{% url 'allowances:list' %}">Back to allowances</a>
         </div>
     </form>
-</section>
+</div>
 {% endblock %}

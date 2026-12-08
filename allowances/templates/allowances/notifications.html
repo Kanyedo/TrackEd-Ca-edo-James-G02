@@ -1,46 +1,53 @@
 {% extends "accounts/base.html" %}
-{% block title %}Notifications · TrackEd Cebu{% endblock %}
+{% block title %}Notifications - TrackEd Cebu{% endblock %}
 {% block content %}
-<header class="page-header">
-    <div>
-        <h1>Notifications</h1>
-        <p class="subtitle">Automatic in-app alerts whenever your allowance claim status changes.</p>
-    </div>
-    {% if unread_count %}
-    <div class="header-actions">
-        <form method="post" action="{% url 'allowances:notifications_read_all' %}">
-            {% csrf_token %}
-            <button class="btn btn-secondary" type="submit">Mark all read ({{ unread_count }})</button>
-        </form>
-    </div>
-    {% endif %}
-</header>
-
-{% if notifications %}
-<ul class="feed-list">
-    {% for item in notifications %}
-    <li class="feed-row{% if not item.is_read %} is-unread{% endif %}">
+<div class="measure-reading">
+    <header class="page-head">
         <div>
-            <p class="feed-msg">{{ item.message }}</p>
-            <div class="feed-meta">
-                {% if not item.is_read %}<span class="badge badge-in_queue">Unread</span>{% else %}<span>Read</span>{% endif %}
-                <span>{{ item.created_at|date:"M j, Y g:i A" }}</span>
-                <a href="{% url 'allowances:detail' item.claim_id %}">Open claim ledger →</a>
-            </div>
+            <h1>Notifications</h1>
+            <p class="page-lead">Updates sent automatically whenever your allowance claim status changes.</p>
         </div>
-        {% if not item.is_read %}
-        <form method="post" action="{% url 'allowances:notification_read' item.pk %}">
-            {% csrf_token %}
-            <button class="btn btn-secondary btn-sm" type="submit">Mark read</button>
-        </form>
+        {% if unread_count %}
+        <div class="head-actions">
+            <form method="post" action="{% url 'allowances:notifications_read_all' %}">
+                {% csrf_token %}
+                <button class="btn btn-secondary" type="submit">Mark all read ({{ unread_count }})</button>
+            </form>
+        </div>
         {% endif %}
-    </li>
-    {% endfor %}
-</ul>
-{% else %}
-<section class="empty-box">
-    <h2>No notifications yet</h2>
-    <p>You will receive a notification here each time CCCSP staff advance your allowance claim.</p>
-</section>
-{% endif %}
+    </header>
+
+    {% if notifications %}
+    <ul class="feed-list">
+        {% for item in notifications %}
+        <li class="feed-row{% if not item.is_read %} is-unread{% endif %}">
+            <div>
+                <p class="feed-msg">{{ item.message }}</p>
+                <div class="feed-meta">
+                    {% if not item.is_read %}
+                        <span class="status-tag status-in_queue">Unread</span>
+                    {% else %}
+                        <span class="muted">Read</span>
+                    {% endif %}
+                    <span>{{ item.created_at|date:"M j, Y g:i A" }}</span>
+                    <a href="{% url 'allowances:detail' item.claim_id %}">View claim</a>
+                </div>
+            </div>
+            {% if not item.is_read %}
+            <form method="post" action="{% url 'allowances:notification_read' item.pk %}">
+                {% csrf_token %}
+                <button class="btn btn-secondary btn-sm" type="submit">Mark read</button>
+            </form>
+            {% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <section class="empty-state">
+        <h2>No notifications yet</h2>
+        <p>You will receive a notification here each time CCCSP staff update your allowance claim status.</p>
+        <a class="btn btn-secondary" href="{% url 'allowances:list' %}">View allowances</a>
+    </section>
+    {% endif %}
+</div>
 {% endblock %}

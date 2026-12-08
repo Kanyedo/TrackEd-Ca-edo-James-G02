@@ -1,50 +1,39 @@
 {% extends "accounts/base.html" %}
-{% block title %}System setup · TrackEd Cebu{% endblock %}
+{% block title %}System administration - TrackEd Cebu{% endblock %}
 {% block content %}
-<header class="page-header">
+<header class="page-head">
     <div>
         <h1>System administration</h1>
-        <p class="subtitle">Maintain partner schools, academic terms, configurable eligibility rules, published FAQs, and user roles.</p>
+        <p class="page-lead">Maintain partner schools, academic terms, configurable eligibility rules, published FAQs, and user roles.</p>
     </div>
 </header>
 {% include "portal/_manage_nav.html" with active="home" %}
 
-<div class="table-wrap">
-    <table class="ledger-table">
-        <thead>
-            <tr>
-                <th>Master data table</th>
-                <th>Records</th>
-                <th><span class="visually-hidden">Action</span></th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td><strong>Partner schools</strong></td>
-                <td class="mono">{{ active_school_count }} active / {{ school_count }} total</td>
-                <td class="col-actions"><a href="{% url 'portal:manage_schools' %}">Manage →</a></td>
-            </tr>
-            <tr>
-                <td><strong>Academic terms</strong></td>
-                <td class="mono">{{ term_count }} terms</td>
-                <td class="col-actions"><a href="{% url 'portal:manage_terms' %}">Manage →</a></td>
-            </tr>
-            <tr>
-                <td><strong>Eligibility rules</strong></td>
-                <td class="mono">{{ rule_count }} active rules</td>
-                <td class="col-actions"><a href="{% url 'portal:manage_rules' %}">Manage →</a></td>
-            </tr>
-            <tr>
-                <td><strong>Published FAQs</strong></td>
-                <td class="mono">{{ faq_count }} published</td>
-                <td class="col-actions"><a href="{% url 'portal:manage_faqs' %}">Manage →</a></td>
-            </tr>
-            <tr>
-                <td><strong>User accounts &amp; roles</strong></td>
-                <td class="mono">{{ user_count }} accounts</td>
-                <td class="col-actions"><a href="{% url 'portal:manage_users' %}">Manage →</a></td>
-            </tr>
-        </tbody>
-    </table>
-</div>
+<section class="metric-band" aria-label="Program configuration counts">
+    <a class="metric-item" href="{% url 'portal:manage_schools' %}">
+        <span class="metric-label">Partner schools</span>
+        <span class="metric-value">{{ active_school_count }}</span>
+        <span class="muted">Active ({{ school_count }} total)</span>
+    </a>
+    <a class="metric-item" href="{% url 'portal:manage_terms' %}">
+        <span class="metric-label">Academic terms</span>
+        <span class="metric-value">{{ term_count }}</span>
+        <span class="muted">Configured terms</span>
+    </a>
+    <a class="metric-item" href="{% url 'portal:manage_rules' %}">
+        <span class="metric-label">Eligibility rules</span>
+        <span class="metric-value">{{ rule_count }}</span>
+        <span class="muted">Active criteria</span>
+    </a>
+    <a class="metric-item" href="{% url 'portal:manage_faqs' %}">
+        <span class="metric-label">Published FAQs</span>
+        <span class="metric-value">{{ faq_count }}</span>
+        <span class="muted">Visible to public</span>
+    </a>
+    <a class="metric-item" href="{% url 'portal:manage_users' %}">
+        <span class="metric-label">User accounts</span>
+        <span class="metric-value">{{ user_count }}</span>
+        <span class="muted">Registered accounts</span>
+    </a>
+</section>
 {% endblock %}

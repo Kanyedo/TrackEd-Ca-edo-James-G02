@@ -4,31 +4,37 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}Error · TrackEd Cebu{% endblock %}</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=JetBrains+Mono:wght@500;600&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <title>{% block title %}Error - TrackEd Cebu{% endblock %}</title>
     <link rel="stylesheet" href="{% static 'accounts/style.css' %}">
 </head>
 <body>
-<div class="workspace">
-    <header class="public-header">
-        <div class="public-header-inner">
-            <a class="public-brand" href="/">
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<div class="site-shell">
+    <header class="site-header">
+        <div class="site-header-inner">
+            <a class="brand-link" href="/">
                 {% include "accounts/_brand_lockup.html" %}
             </a>
         </div>
     </header>
-    <main class="workspace-main">
-        <section class="form-sheet error-panel">
-            {% block content %}{% endblock %}
-            <div class="form-actions" style="justify-content:center;">
+    <main id="main-content" class="site-main" tabindex="-1">
+        <div class="measure-narrow">
+            <p class="error-code">Error {% block code %}{% endblock %}</p>
+            <header class="page-head">
+                <div>
+                    <h1>{% block heading %}{% endblock %}</h1>
+                    <p class="page-lead">{% block message %}{% endblock %}</p>
+                </div>
+            </header>
+            <div class="form-actions">
                 <a class="btn btn-primary" href="/">Return to TrackEd Cebu</a>
             </div>
-        </section>
+        </div>
     </main>
-    <footer class="workspace-footer">
-        <span>TrackEd Cebu · CCCSP Scholarship Tracking &amp; Eligibility System</span>
+    <footer class="site-footer">
+        <div class="site-footer-inner">
+            <p>TrackEd Cebu, Cebu City College Scholarship Program. This portal tracks status only and does not release funds.</p>
+        </div>
     </footer>
 </div>
 </body>

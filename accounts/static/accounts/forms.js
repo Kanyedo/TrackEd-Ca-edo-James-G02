@@ -1,6 +1,4 @@
-// Prevent double submissions: once a POST form is submitted, disable its
-// submit buttons so a second click cannot send the same data again.
-// The server still redirects after every successful POST.
+// Prevent double submissions on POST forms and support accessible drawer dismissal.
 document.addEventListener("submit", function (event) {
     var form = event.target;
     if (!form || (form.method || "").toLowerCase() !== "post") return;
@@ -10,15 +8,14 @@ document.addEventListener("submit", function (event) {
     }
     form.dataset.submitting = "true";
     form.querySelectorAll("button[type=submit], input[type=submit]").forEach(function (button) {
-        // Disable after the browser has captured the submit, so the value is still sent.
         setTimeout(function () { button.disabled = true; }, 0);
         if (button.tagName === "BUTTON" && !button.classList.contains("nav-logout")) {
             button.dataset.label = button.textContent;
-            button.textContent = "Please wait…";
+            button.textContent = "Please wait...";
         }
     });
 });
-// If the user navigates back to a cached page, re-enable the buttons.
+
 window.addEventListener("pageshow", function () {
     document.querySelectorAll("form[data-submitting=true]").forEach(function (form) {
         delete form.dataset.submitting;
@@ -26,5 +23,23 @@ window.addEventListener("pageshow", function () {
             button.disabled = false;
             if (button.dataset.label) button.textContent = button.dataset.label;
         });
+    });
+});
+
+// Close mobile navigation drawer on Escape or outside tap.
+document.addEventListener("keydown", function (event) {
+    if (event.key !== "Escape") return;
+    document.querySelectorAll("details.nav-drawer[open]").forEach(function (drawer) {
+        drawer.removeAttribute("open");
+        var summary = drawer.querySelector("summary");
+        if (summary) summary.focus();
+    });
+});
+
+document.addEventListener("click", function (event) {
+    document.querySelectorAll("details.nav-drawer[open]").forEach(function (drawer) {
+        if (!drawer.contains(event.target)) {
+            drawer.removeAttribute("open");
+        }
     });
 });

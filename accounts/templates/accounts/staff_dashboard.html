@@ -1,53 +1,51 @@
 {% extends "accounts/base.html" %}
-{% block title %}Operations dashboard · TrackEd Cebu{% endblock %}
+{% block title %}Staff dashboard - TrackEd Cebu{% endblock %}
 {% block content %}
-<header class="page-header">
+<header class="page-head">
     <div>
-        <h1>CCCSP Operations Dashboard</h1>
-        <p class="subtitle">Track delinquent partner-school billing submissions and scholar allowance claims.</p>
+        <h1>CCCSP office dashboard</h1>
+        <p class="page-lead">Monitor partner-school billing submissions and scholar allowance claims.</p>
     </div>
-    <div class="header-actions">
+    <div class="head-actions">
         <a class="btn btn-primary" href="{% url 'allowances:create' %}">New allowance claim</a>
         <a class="btn btn-secondary" href="{% url 'allowances:billing_create' %}">Record school billing</a>
-        {% if is_admin %}<a class="btn btn-secondary" href="{% url 'portal:manage_home' %}">System setup</a>{% endif %}
     </div>
 </header>
 
-<section class="kpi-strip" aria-label="Operational totals">
-    <div class="kpi-cell">
-        <span class="kpi-label">Total claims</span>
-        <span class="kpi-value">{{ allowance_summary.total }}</span>
-    </div>
-    <div class="kpi-cell">
-        <span class="kpi-label">School billing records</span>
-        <span class="kpi-value">{{ billing_summary.total }}</span>
-    </div>
-    <div class="kpi-cell">
-        <span class="kpi-label">Pending school billings</span>
-        <span class="kpi-value">{{ billing_summary.pending_count }}</span>
-    </div>
-    <div class="kpi-cell{% if billing_summary.overdue_count %} is-warn{% endif %}">
-        <span class="kpi-label">Overdue schools</span>
-        <span class="kpi-value">{{ billing_summary.overdue_count }}</span>
-    </div>
+<section class="metric-band" aria-label="Operational summary">
+    <a class="metric-item" href="{% url 'allowances:list' %}">
+        <span class="metric-label">Total allowance claims</span>
+        <span class="metric-value">{{ allowance_summary.total }}</span>
+    </a>
+    <a class="metric-item" href="{% url 'allowances:billing_dashboard' %}">
+        <span class="metric-label">School billing records</span>
+        <span class="metric-value">{{ billing_summary.total }}</span>
+    </a>
+    <a class="metric-item" href="{% url 'allowances:billing_dashboard' %}?status=pending">
+        <span class="metric-label">Pending school billings</span>
+        <span class="metric-value">{{ billing_summary.pending_count }}</span>
+    </a>
+    <a class="metric-item{% if billing_summary.overdue_count %} is-warn{% endif %}" href="{% url 'allowances:billing_dashboard' %}">
+        <span class="metric-label">Overdue schools</span>
+        <span class="metric-value">{{ billing_summary.overdue_count }}</span>
+    </a>
 </section>
 
-<section class="split-grid">
-    <div class="panel">
-        <div class="panel-head">
-            <h2>Most overdue partner schools</h2>
-            <a href="{% url 'allowances:billing_dashboard' %}" style="font-size:0.82rem;font-weight:600;">Full billing dashboard →</a>
-        </div>
-        {% if billing_summary.top_overdue %}
+<section class="section-block">
+    <div class="section-head">
+        <h2>Most overdue partner schools</h2>
+        <a href="{% url 'allowances:billing_dashboard' %}">View all billing records</a>
+    </div>
+    {% if billing_summary.top_overdue %}
         <div class="table-wrap">
-            <table class="ledger-table">
+            <table class="data-table">
                 <thead>
                     <tr>
                         <th>Partner school</th>
-                        <th>Term</th>
+                        <th>Academic term</th>
                         <th>Status</th>
-                        <th>Days late</th>
-                        <th><span class="visually-hidden">Action</span></th>
+                        <th>Days overdue</th>
+                        <th class="col-actions"><span class="visually-hidden">Action</span></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -55,41 +53,47 @@
                     <tr>
                         <td><strong>{{ sub.school.school_name }}</strong></td>
                         <td>{{ sub.term }}</td>
-                        <td><span class="badge badge-{{ sub.status }}">{{ sub.get_status_display }}</span></td>
-                        <td><span class="badge badge-overdue mono">{{ sub.days_late }}d</span></td>
+                        <td><span class="status-tag status-{{ sub.status }}">{{ sub.get_status_display }}</span></td>
+                        <td><span class="status-tag status-overdue num">{{ sub.days_late }} day{{ sub.days_late|pluralize }}</span></td>
                         <td class="col-actions"><a href="{% url 'allowances:billing_update' sub.pk %}">Update</a></td>
                     </tr>
                     {% endfor %}
                 </tbody>
             </table>
         </div>
-        {% else %}
-        <div class="panel-body">
-            <p class="muted" style="margin:0;">No partner school billing submissions are currently overdue.</p>
+    {% else %}
+        <div class="empty-state">
+            <h2>No overdue partner schools</h2>
+            <p>All recorded partner-school billing submissions are within their due dates.</p>
+            <a class="btn btn-secondary" href="{% url 'allowances:billing_dashboard' %}">View billing dashboard</a>
         </div>
-        {% endif %}
-    </div>
+    {% endif %}
+</section>
 
-    <div class="panel">
-        <div class="panel-head">
-            <h2>Claims by pipeline stage</h2>
-            <a href="{% url 'allowances:list' %}" style="font-size:0.82rem;font-weight:600;">Manage claims →</a>
-        </div>
-        <div class="table-wrap">
-            <table class="ledger-table">
-                <thead>
-                    <tr><th>Stage</th><th style="text-align:right;">Claims</th></tr>
-                </thead>
-                <tbody>
-                    {% for row in allowance_summary.rows %}
-                    <tr>
-                        <td><span class="badge badge-{{ row.value }}">{{ row.label }}</span></td>
-                        <td style="text-align:right;font-weight:700;" class="mono">{{ row.count }}</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
+<section class="section-block">
+    <div class="section-head">
+        <h2>Allowance claims by stage</h2>
+        <a href="{% url 'allowances:list' %}">View all claims</a>
+    </div>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Stage</th>
+                    <th class="col-num">Claims</th>
+                    <th class="col-actions"><span class="visually-hidden">Filter</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in allowance_summary.rows %}
+                <tr>
+                    <td><span class="status-tag status-{{ row.value }}">{{ row.label }}</span></td>
+                    <td class="col-num"><strong>{{ row.count }}</strong></td>
+                    <td class="col-actions"><a href="{% url 'allowances:list' %}?status={{ row.value }}">Filter claims</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
     </div>
 </section>
 {% endblock %}

@@ -1,28 +1,28 @@
 {% extends "accounts/base.html" %}
-{% block title %}School billing dashboard · TrackEd Cebu{% endblock %}
+{% block title %}School billing - TrackEd Cebu{% endblock %}
 {% block content %}
-<header class="page-header">
+<header class="page-head">
     <div>
-        <h1>Partner school billing dashboard</h1>
-        <p class="subtitle">Monitor billing document submissions per academic term, sorted descending by days overdue.</p>
+        <h1>Partner school billing</h1>
+        <p class="page-lead">Track partner-school billing submissions per academic term. Most overdue schools appear first.</p>
     </div>
-    <div class="header-actions">
+    <div class="head-actions">
         <a class="btn btn-primary" href="{% url 'allowances:billing_create' %}">Record billing submission</a>
     </div>
 </header>
 
-<section class="kpi-strip" aria-label="Billing summary">
-    <div class="kpi-cell">
-        <span class="kpi-label">Recorded submissions</span>
-        <span class="kpi-value">{{ submissions|length }}</span>
+<section class="metric-band" aria-label="Billing summary">
+    <div class="metric-item">
+        <span class="metric-label">Recorded submissions</span>
+        <span class="metric-value">{{ submissions|length }}</span>
     </div>
-    <div class="kpi-cell">
-        <span class="kpi-label">Pending</span>
-        <span class="kpi-value">{{ pending_count }}</span>
+    <div class="metric-item">
+        <span class="metric-label">Pending</span>
+        <span class="metric-value">{{ pending_count }}</span>
     </div>
-    <div class="kpi-cell{% if overdue_count %} is-warn{% endif %}">
-        <span class="kpi-label">Overdue</span>
-        <span class="kpi-value">{{ overdue_count }}</span>
+    <div class="metric-item{% if overdue_count %} is-warn{% endif %}">
+        <span class="metric-label">Overdue</span>
+        <span class="metric-value">{{ overdue_count }}</span>
     </div>
 </section>
 
@@ -46,46 +46,52 @@
 
 {% if submissions %}
 <div class="table-wrap">
-    <table class="ledger-table">
+    <table class="data-table data-table-stacked">
         <thead>
             <tr>
                 <th>Partner school</th>
-                <th>Term</th>
+                <th>Academic term</th>
                 <th>Status</th>
                 <th>Due date</th>
                 <th>Submitted date</th>
-                <th>Days late</th>
+                <th>Days overdue</th>
                 <th>Updated by</th>
-                <th><span class="visually-hidden">Actions</span></th>
+                <th class="col-actions"><span class="visually-hidden">Actions</span></th>
             </tr>
         </thead>
         <tbody>
             {% for sub in submissions %}
             <tr>
-                <td><strong>{{ sub.school.school_name }}</strong></td>
-                <td>{{ sub.term }}</td>
-                <td><span class="badge badge-{{ sub.status }}">{{ sub.get_status_display }}</span></td>
-                <td>{{ sub.due_date|date:"M j, Y" }}</td>
-                <td>{% if sub.submitted_date %}{{ sub.submitted_date|date:"M j, Y" }}{% else %}—{% endif %}</td>
-                <td>
+                <td data-label="Partner school"><strong>{{ sub.school.school_name }}</strong></td>
+                <td data-label="Academic term">{{ sub.term }}</td>
+                <td data-label="Status"><span class="status-tag status-{{ sub.status }}">{{ sub.get_status_display }}</span></td>
+                <td data-label="Due date">{{ sub.due_date|date:"M j, Y" }}</td>
+                <td data-label="Submitted date">{% if sub.submitted_date %}{{ sub.submitted_date|date:"M j, Y" }}{% else %}Not submitted{% endif %}</td>
+                <td data-label="Days overdue">
                     {% if sub.days_late > 0 %}
-                        <span class="badge badge-overdue mono">{{ sub.days_late }}d late</span>
+                        <span class="status-tag status-overdue num">{{ sub.days_late }} day{{ sub.days_late|pluralize }}</span>
                     {% else %}
-                        <span class="muted mono">0d</span>
+                        <span class="muted num">0 days</span>
                     {% endif %}
                 </td>
-                <td>{{ sub.updated_by.get_full_name|default:sub.updated_by.username }}</td>
-                <td class="col-actions"><a href="{% url 'allowances:billing_update' sub.pk %}">Update</a></td>
+                <td data-label="Updated by">{{ sub.updated_by.get_full_name|default:sub.updated_by.username }}</td>
+                <td data-label="Actions" class="col-actions"><a href="{% url 'allowances:billing_update' sub.pk %}">Update</a></td>
             </tr>
             {% endfor %}
         </tbody>
     </table>
 </div>
 {% else %}
-<section class="empty-box">
-    <h2>No billing submissions recorded</h2>
-    <p>Record a partner school's billing deadline and status to track overdue submissions and unlock claim releases.</p>
-    <a class="btn btn-primary" href="{% url 'allowances:billing_create' %}">Record first submission</a>
+<section class="empty-state">
+    {% if q or status or selected_term %}
+        <h2>No billing submissions match your filters</h2>
+        <p>Clear your active search or term filter to view all partner-school billing submissions.</p>
+        <a class="btn btn-secondary" href="{% url 'allowances:billing_dashboard' %}">Clear filters</a>
+    {% else %}
+        <h2>No billing submissions recorded</h2>
+        <p>Record a partner school's billing due date and status to track overdue submissions and clear claims for release.</p>
+        <a class="btn btn-primary" href="{% url 'allowances:billing_create' %}">Record first submission</a>
+    {% endif %}
 </section>
 {% endif %}
 {% endblock %}

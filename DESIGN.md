@@ -1,54 +1,50 @@
-# Design System — TrackEd Cebu (Cebu Civic Ledger)
+# Design System — TrackEd Cebu (Cebu Public Service Desk)
 
 <!-- impeccable:design-schema 1 -->
 
-## Visual World
+## Visual Direction
 
-**Cebu Civic Ledger** is a committed public-sector operations interface built for high-density municipal scholarship tracking on desktop and fast, low-bandwidth mobile checks for scholars. It rejects floating drop-shadow SaaS cards on gray mist in favor of a committed deep civic navy navigation shell paired with flat, 1px hairline-ruled alabaster and white ledger surfaces.
+**Cebu Public Service Desk** is a public-administration web interface modeled after accessible government service portals. It uses a single full-width civic navy header bar, a crisp white workspace divided by horizontal hairline rules (without floating drop-shadow cards or marketing sidebars), high-contrast inputs and focus rings, and plain Cebu City scholarship office wording.
 
 ## Color Tokens
 
-Source of truth: [accounts/static/accounts/style.css](accounts/static/accounts/style.css)
+Source of truth: [accounts/static/accounts/style.css](accounts/static/accounts/style.css) (all colors live in `:root`).
 
 | Role | Token | Value | Usage |
 |---|---|---|---|
-| Shell rail ground | `--rail-bg` | `#10233d` | Desktop sidebar rail, mobile top bar, public header, auth split panel |
-| Shell rail surface | `--rail-surface` | `#173052` | Sidebar user footer, drawer button |
-| Shell rail active | `--rail-active` | `#244a7a` | Active navigation item |
-| Shell rail border | `--rail-border` | `#233f63` | Hairline dividers inside dark navy shell |
-| Workspace ground | `--ground` | `#f5f6f8` | Page background behind flat ledger surfaces |
-| Ledger paper | `--surface` | `#ffffff` | Tables, form sheets, KPI strip, clearance panel |
-| Subtle header band | `--surface-subtle` | `#edf1f5` | Panel headers, table `<thead>`, disabled inputs |
-| Structural hairline | `--border` | `#d5dce4` | 1px panel, table, and section dividers |
-| Input border | `--border-strong` | `#b6c2d0` | Form inputs, secondary buttons |
-| Primary ink | `--ink` | `#0f1c2e` | Headings, table data, primary labels |
-| Secondary ink | `--ink-secondary` | `#3c4d63` | Supporting body prose, table headers |
-| Muted ink | `--ink-muted` | `#52647a` | Timestamps, helper text (≥5.6:1 WCAG AA) |
-| Primary action | `--accent` | `#174ea6` | Primary buttons, active tab underlines, focus rings |
-| Accent hover | `--accent-hover` | `#0f3b82` | Hover state for primary buttons and links |
-| Semantic OK | `--ok-bg` / `--ok-ink` | `#e6f4ea` / `#12522b` | `Released`, `Submitted`, `Likely eligible`, `Active` |
-| Semantic Info | `--info-bg` / `--info-ink` | `#e8f0fe` / `#174ea6` | `In queue`, unread notifications, advisory banner |
-| Semantic Warning | `--warn-bg` / `--warn-ink` | `#fef3c7` / `#7a3e00` | `For release`, pending billing gate |
-| Semantic Error | `--err-bg` / `--err-ink` | `#fde8e8` / `#991b1b` | Overdue days, `Likely not eligible`, validation errors |
+| Header background | `--header-bg` | `#0f172a` | Full-width top navigation bar |
+| Header surface | `--header-surface` | `#1e293b` | Mobile menu button and active drawer row |
+| Header border | `--header-border` | `#334155` | Dividers inside top header and mobile drawer |
+| Header ink / muted | `--header-ink` / `--header-muted` | `#ffffff` / `#cbd5e1` | Header text and secondary links |
+| Header active indicator | `--header-active` | `#38bdf8` | Bottom bar under current page link |
+| Page canvas | `--bg` | `#ffffff` | Primary reading and operations workspace |
+| Subtle band | `--bg-subtle` | `#f4f6f8` | Table headers, footer, empty state background |
+| Row hover | `--bg-hover` | `#f8fafc` | Table row hover |
+| Structural hairline | `--border` | `#cbd5e1` | Horizontal rules, table row borders, tabs |
+| Input border | `--border-input` | `#64748b` | 2px form field & secondary button borders (≥4.7:1 on `#fff`) |
+| Primary / secondary / muted ink | `--ink` / `--ink-secondary` / `--ink-muted` | `#0b1220` / `#334155` / `#475569` | Body copy, headings, labels, helper text (all ≥7:1 on `#fff`) |
+| Primary civic action | `--accent` / `--accent-hover` | `#0369a1` / `#075985` | Primary buttons, links, header underline |
+| Destructive action | `--danger` / `--danger-hover` | `#b91c1c` / `#991b1b` | Delete confirmations |
+| Focus ring | `--focus-outer` / `--focus-inner` | `#f59e0b` / `#0f172a` | High-contrast 3px keyboard focus outline across light and dark surfaces |
+| Unread badge | `--unread-badge-bg` | `#b45309` | Notification count badge (`#fff` text = 5.02:1 WCAG AA) |
+| Semantic OK | `--ok-bg` / `--ok-ink` / `--ok-border` | `#e6f4ea` / `#13532c` / `#86c79c` | Released, Submitted, Likely eligible, Active |
+| Semantic Info | `--info-bg` / `--info-ink` / `--info-border` | `#e0f2fe` / `#075985` / `#7dd3fc` | In queue, informational callouts |
+| Semantic Warning | `--warn-bg` / `--warn-ink` / `--warn-border` | `#fef3c7` / `#78350f` / `#e5b84b` | For release, Pending school billing gate |
+| Semantic Error | `--err-bg` / `--err-ink` / `--err-border` | `#fee2e2` / `#991b1b` / `#ef9a9a` | Overdue, Likely not eligible, validation errors |
 
 ## Typography
 
-- **Brand wordmark family:** `Archivo` (800/600, `-0.025em` tracking) paired with `JetBrains Mono` (`0.625rem`, `0.11em` tracking) for the `CCCSP · LEDGER` sub-label inside [_brand_lockup.html](accounts/templates/accounts/_brand_lockup.html).
-- **Primary UI family:** `Public Sans`, falling back to `"Segoe UI", system-ui, sans-serif`.
-- **Monospace data family:** `JetBrains Mono` — used strictly for reference numbers (`CCCSP-2026-...`), queue positions (`#1`), rule codes (`RES_CEBU`), school years, and amounts.
-- **Fixed Operate scale:** H1 `1.625rem` (700, `-0.02em`), H2 `0.9375rem–1.05rem` (700), Body `0.9375rem` (15px), Table/Ledger `0.875rem` (14px), Table `<th>` `0.72rem` uppercase (`0.05em`).
-- **Tabular numerals:** `font-variant-numeric: tabular-nums` enforced on all table cells, KPI counts, queue numbers, and overdue counters.
-- **Read measure:** FAQ & requirements prose constrained to `72ch`.
+- **Primary UI family:** `Atkinson Hyperlegible` (`400`, `700`), falling back to `"Segoe UI", system-ui, -apple-system, sans-serif`. Chosen for unmistakable character distinction (`0/O`, `1/I/l`) in student reference numbers.
+- **Monospace data family:** System stack (`ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`) used strictly for reference codes and tabular figures (`font-variant-numeric: tabular-nums`).
+- **Scale & casing:** `16px` base body, `1.75rem` H1, `1.2rem` H2, `0.9375rem` table/button text. Sentence case throughout (no all-caps tracked labels, no middle-dot taglines, no decorative arrows on buttons or links).
 
-## Shell & Layout
+## Layout, Spacing & Reusable Components
 
-- **Authenticated desktop (`> 960px`):** `248px` sticky deep-navy sidebar rail (`#10233d`) with grouped navigation (`Workspace`, `Program & Guides`, `Administration`) + bottom user identity footer, beside a `1180px` max-width workspace column.
-- **Authenticated mobile (`<= 960px`):** Collapses to a sticky `56px` deep-navy bar with a zero-JS native `<details>` navigation drawer.
-- **Public routes (`/login/`, `/register/`, `/eligibility/`, `/faq/`):** Deep-navy top civic bar; `/login/` uses an asymmetric 2-column split panel.
-- **No floating card bloat:** Zero heavy drop-shadows, zero decorative eyebrows/kickers above headings, and hairline-divided KPI strips (`.kpi-strip`) + flat ledger tables (`.ledger-table`).
-
-## Signature Component — Gated Clearance Track
-
-Implemented in [allowances/templates/allowances/_clearance_track.html](allowances/templates/allowances/_clearance_track.html) and rendered on both the Student Dashboard and Allowance Detail ledger:
-- Displays all 4 sequential SDD stages (`01 Awaiting billing`, `02 In queue`, `03 For release`, `04 Released`) in a horizontal grid (stacking vertically on mobile).
-- Places a live **School Billing Gate** node directly between `In queue` and `For release`, showing lock/check state, due/submitted date, and overdue count so scholars and staff immediately see whether partner-school billing is blocking release.
+- **8px spacing scale:** `--space-1` (`4px`) through `--space-7` (`48px`).
+- **Width rules:** Reading/form columns capped at `720px` (`.measure-reading`) or `480px` (`.measure-narrow`), left-aligned; staff/admin tables expand to `1180px` (`--width-wide`).
+- **Navigation shell (`accounts/templates/accounts/base.html`):** Skip-to-main-content link (`.skip-link`), full-width `#0f172a` header with `aria-current="page"`, and `<details class="nav-drawer">` on `<=900px` viewports with Escape/outside-tap dismissal (`accounts/static/accounts/forms.js`).
+- **Reusable form field (`accounts/templates/accounts/_form_field.html`):** Renders `id="{{ field.auto_id }}_helptext"` matching Django's `aria-describedby`, explicit `(optional)` labels, `44px` minimum input heights, and `2px` input borders.
+- **Allowance clearance track (`allowances/templates/allowances/_clearance_track.html`):** Displays a plain-English "What happens next" status notice above the 4-stage pipeline and inline Partner School Billing Gate; stacks vertically below `1020px`.
+- **Responsive data tables (`.table-wrap .data-table.data-table-stacked`):** Full-width tables on desktop (`1180px`) convert to key-value stacked rows with `data-label` headings below `640px` so mobile users never hit horizontal table clipping.
+- **Error templates (`templates/error_base.html`, `400.html`, `403.html`, `403_csrf.html`, `404.html`, `500.html`):** Standalone civic error layout with explicit error code, heading, and recovery link (`500.html` remains context-free).
+- **Accessibility invariants:** `44px` minimum touch targets on primary buttons, inputs, links, and mobile controls; `role="alert"` on error banners; `@media (prefers-reduced-motion: reduce)` and `@media (forced-colors: active)` support.

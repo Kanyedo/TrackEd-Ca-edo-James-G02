@@ -1,24 +1,26 @@
 {% extends "accounts/base.html" %}
-{% block title %}Create student account · TrackEd Cebu{% endblock %}
+{% block title %}Register as a student - TrackEd Cebu{% endblock %}
 {% block content %}
-<header class="page-header" style="max-width:720px;margin:0 auto 24px;">
-    <div>
-        <h1>Create student account</h1>
-        <p class="subtitle">Self-registration creates a Student account with an auto-assigned CCCSP reference code. Staff and admin accounts are provisioned by an administrator.</p>
-    </div>
-</header>
-<section class="form-sheet form-sheet-wide" style="margin:0 auto;">
+<div class="measure-reading">
+    <header class="page-head">
+        <div>
+            <h1>Register as a student</h1>
+            <p class="page-lead">Create a student account to track your scholarship allowance. Staff and administrator accounts are created by an administrator.</p>
+        </div>
+    </header>
+
     <form method="post" novalidate>
         {% csrf_token %}
-        {% if form.non_field_errors %}<div class="message message-error" style="margin-bottom:14px;">{{ form.non_field_errors }}</div>{% endif %}
+        {% if form.non_field_errors %}
+            <div class="alert alert-error" role="alert">{{ form.non_field_errors }}</div>
+        {% endif %}
         <div class="form-grid">
             {% for field in form %}
-                <div class="form-field{% if field.name == 'password1' or field.name == 'password2' %} field-span{% endif %}">
-                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                    {{ field }}
-                    {% if field.help_text %}<div class="help-text">{{ field.help_text }}</div>{% endif %}
-                    {% if field.errors %}<div class="field-errors">{{ field.errors }}</div>{% endif %}
-                </div>
+                {% if field.name == 'password1' or field.name == 'password2' %}
+                    {% include "accounts/_form_field.html" with field=field span=True %}
+                {% else %}
+                    {% include "accounts/_form_field.html" with field=field %}
+                {% endif %}
             {% endfor %}
         </div>
         <div class="form-actions">
@@ -26,5 +28,5 @@
             <a class="btn btn-secondary" href="{% url 'accounts:login' %}">Back to log in</a>
         </div>
     </form>
-</section>
+</div>
 {% endblock %}
